@@ -1,0 +1,2227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>myHQ — Workspace Onboarding Tool</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --blue:#1E22AA; --mint:#ADDFB3; --blush:#F4BEAA; --aqua:#96E6DC;
+  --coral:#FF7351; --amber:#FFB848; --charcoal:#1A1A1A;
+  --mid-grey:#888; --light-grey:#E8E8E8; --soft-white:#F6F6F4; --white:#FFFFFF;
+  --font:'Plus Jakarta Sans',sans-serif;
+  --radius:12px; --radius-sm:8px;
+  --shadow:0 2px 16px rgba(30,34,170,0.10);
+  --shadow-lg:0 8px 40px rgba(30,34,170,0.15);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font);background:var(--soft-white);color:var(--charcoal);min-height:100vh}
+a{color:var(--blue);text-decoration:none}
+
+/* ── Nav ── */
+.nav{background:var(--blue);padding:0 32px;height:60px;display:flex;align-items:center;gap:16px}
+.nav-logo{color:var(--white);font-weight:800;font-size:18px;letter-spacing:-0.5px}
+.nav-logo span{color:var(--mint)}
+.nav-sub{color:rgba(255,255,255,0.55);font-size:13px;font-weight:500}
+.nav-right{margin-left:auto;display:flex;align-items:center;gap:12px}
+.drive-badge{display:flex;align-items:center;gap:6px;padding:6px 12px;border-radius:20px;font-size:12px;font-weight:600}
+.drive-badge.connected{background:rgba(173,223,179,0.2);color:var(--mint)}
+.drive-badge.disconnected{background:rgba(255,255,255,0.1);color:rgba(255,255,255,0.6);cursor:pointer}
+.drive-badge.disconnected:hover{background:rgba(255,255,255,0.2)}
+
+/* ── Steps ── */
+.steps-bar{background:var(--white);border-bottom:1px solid var(--light-grey);padding:0 32px;display:flex;gap:0;overflow-x:auto}
+.step-item{padding:16px 20px;display:flex;align-items:center;gap:10px;cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap;font-size:14px;font-weight:600;color:var(--mid-grey);transition:all .2s}
+.step-item.active{color:var(--blue);border-color:var(--blue)}
+.step-item.done{color:var(--charcoal)}
+.step-num{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;background:var(--light-grey);color:var(--mid-grey)}
+.step-item.active .step-num{background:var(--blue);color:var(--white)}
+.step-item.done .step-num{background:var(--mint);color:var(--charcoal)}
+
+/* ── Layout ── */
+.main{max-width:1280px;margin:0 auto;padding:32px}
+.panel{background:var(--white);border-radius:var(--radius);box-shadow:var(--shadow);padding:32px;margin-bottom:24px}
+.panel-title{font-size:20px;font-weight:800;color:var(--charcoal);margin-bottom:4px}
+.panel-sub{color:var(--mid-grey);font-size:14px;margin-bottom:24px}
+h2{font-size:28px;font-weight:800;color:var(--charcoal);margin-bottom:8px}
+h3{font-size:16px;font-weight:700;color:var(--charcoal);margin-bottom:12px}
+
+/* ── Forms ── */
+.form-group{margin-bottom:20px}
+label{display:block;font-size:13px;font-weight:600;color:var(--charcoal);margin-bottom:6px}
+input[type=text],input[type=url],input[type=number],textarea,select{
+  width:100%;padding:11px 14px;border:1.5px solid var(--light-grey);border-radius:var(--radius-sm);
+  font-family:var(--font);font-size:14px;color:var(--charcoal);background:var(--white);
+  transition:border .2s;outline:none
+}
+input:focus,textarea:focus,select:focus{border-color:var(--blue)}
+textarea{resize:vertical;min-height:100px;line-height:1.5}
+.input-hint{font-size:12px;color:var(--mid-grey);margin-top:4px}
+.input-error{font-size:12px;color:var(--coral);margin-top:4px}
+
+/* ── Tabs (source selector) ── */
+.source-tabs{display:flex;gap:0;border-radius:var(--radius-sm);overflow:hidden;border:1.5px solid var(--light-grey);margin-bottom:12px;width:fit-content}
+.source-tab{padding:9px 18px;font-size:13px;font-weight:600;cursor:pointer;background:var(--white);border:none;color:var(--mid-grey);font-family:var(--font);transition:all .15s}
+.source-tab.active{background:var(--blue);color:var(--white)}
+
+/* ── Buttons ── */
+.btn{padding:10px 20px;border-radius:var(--radius-sm);font-family:var(--font);font-size:14px;font-weight:700;cursor:pointer;border:none;transition:all .15s;display:inline-flex;align-items:center;gap:8px}
+.btn-primary{background:var(--blue);color:var(--white)}
+.btn-primary:hover{background:#1519a0}
+.btn-coral{background:var(--coral);color:var(--white)}
+.btn-coral:hover{background:#e85e3a}
+.btn-mint{background:var(--mint);color:var(--charcoal)}
+.btn-mint:hover{background:#92cfa0}
+.btn-amber{background:var(--amber);color:var(--charcoal)}
+.btn-amber:hover{background:#e5a030}
+.btn-outline{background:transparent;border:1.5px solid var(--blue);color:var(--blue)}
+.btn-outline:hover{background:var(--blue);color:var(--white)}
+.btn-ghost{background:transparent;border:1.5px solid var(--light-grey);color:var(--mid-grey)}
+.btn-ghost:hover{border-color:var(--charcoal);color:var(--charcoal)}
+.btn-sm{padding:6px 12px;font-size:12px}
+.btn-icon{padding:8px;border-radius:8px}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+
+/* ── Badge ── */
+.badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700}
+.badge-blue{background:rgba(30,34,170,.1);color:var(--blue)}
+.badge-mint{background:rgba(173,223,179,.35);color:#2a7a38}
+.badge-coral{background:rgba(255,115,81,.15);color:#c23a10}
+.badge-amber{background:rgba(255,184,72,.25);color:#7a5000}
+
+/* ── Alert ── */
+.alert{padding:12px 16px;border-radius:var(--radius-sm);font-size:13px;font-weight:500;margin-bottom:16px;display:flex;align-items:flex-start;gap:10px}
+.alert-warn{background:#fff8e1;border:1px solid var(--amber);color:#7a5000}
+.alert-error{background:#ffebee;border:1px solid #ef9a9a;color:#c62828}
+.alert-info{background:#e8eaf6;border:1px solid #9fa8da;color:#283593}
+.alert-success{background:#e8f5e9;border:1px solid var(--mint);color:#2a7a38}
+
+/* ── Centre table ── */
+.centre-table{width:100%;border-collapse:collapse}
+.centre-table th{text-align:left;font-size:11px;font-weight:700;color:var(--mid-grey);text-transform:uppercase;letter-spacing:.06em;padding:8px 12px;border-bottom:2px solid var(--light-grey)}
+.centre-table td{padding:10px 12px;border-bottom:1px solid var(--light-grey);font-size:13px;vertical-align:middle}
+.centre-table tr:last-child td{border-bottom:none}
+.centre-table tr:hover td{background:var(--soft-white)}
+.centre-row-actions{display:flex;gap:6px}
+.img-count{font-size:11px;font-weight:600;color:var(--mid-grey)}
+.img-count.has-imgs{color:var(--blue)}
+
+/* ── Split view (Step 3) ── */
+.split-view{display:grid;grid-template-columns:1fr 360px;gap:24px;align-items:start}
+@media(max-width:900px){.split-view{grid-template-columns:1fr}}
+
+.image-panel{background:var(--white);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;position:sticky;top:20px}
+.image-panel-title{font-size:14px;font-weight:700;color:var(--charcoal);margin-bottom:12px}
+.image-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.image-thumb{aspect-ratio:4/3;border-radius:6px;object-fit:cover;width:100%;cursor:pointer;transition:transform .15s}
+.image-thumb:hover{transform:scale(1.04)}
+.image-empty{text-align:center;padding:40px 20px;color:var(--mid-grey);font-size:13px}
+.image-lightbox{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:1000;display:flex;align-items:center;justify-content:center;display:none}
+.image-lightbox.open{display:flex}
+.lightbox-img{max-width:90vw;max-height:90vh;border-radius:8px;object-fit:contain}
+.lightbox-close{position:absolute;top:20px;right:24px;color:white;font-size:28px;cursor:pointer;font-weight:300;background:none;border:none}
+
+/* ── Centre editor ── */
+.centre-list-nav{display:flex;flex-direction:column;gap:4px;margin-bottom:20px;max-height:300px;overflow-y:auto}
+.centre-nav-item{padding:10px 14px;border-radius:var(--radius-sm);cursor:pointer;font-size:13px;font-weight:500;border:1.5px solid transparent;display:flex;align-items:center;justify-content:space-between;gap:8px;transition:all .15s}
+.centre-nav-item:hover{background:var(--soft-white)}
+.centre-nav-item.active{background:#eef0ff;border-color:var(--blue);color:var(--blue)}
+.centre-nav-item.done{border-color:var(--mint)}
+.centre-nav-status{width:8px;height:8px;border-radius:50%;background:var(--light-grey);flex-shrink:0}
+.centre-nav-item.done .centre-nav-status{background:var(--mint)}
+.centre-nav-item.active .centre-nav-status{background:var(--blue)}
+
+/* ── Amenity chips ── */
+.amenity-grid{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.amenity-chip{display:flex;align-items:center;gap:6px;padding:6px 12px;border-radius:20px;font-size:12px;font-weight:600;cursor:pointer;border:1.5px solid var(--light-grey);background:var(--white);transition:all .15s;user-select:none}
+.amenity-chip.selected{background:var(--blue);color:var(--white);border-color:var(--blue)}
+.amenity-chip:hover:not(.selected){border-color:var(--blue);color:var(--blue)}
+
+/* ── Progress / spinner ── */
+.spinner{width:36px;height:36px;border:3px solid var(--light-grey);border-top-color:var(--blue);border-radius:50%;animation:spin .8s linear infinite;margin:0 auto}
+@keyframes spin{to{transform:rotate(360deg)}}
+.progress-bar{height:4px;background:var(--light-grey);border-radius:2px;overflow:hidden;margin:8px 0}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--blue),var(--aqua));border-radius:2px;transition:width .3s}
+
+/* ── Export panel ── */
+.export-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;margin-top:16px}
+.export-card{min-width:0;overflow:visible;height:auto}
+.export-card{border:1.5px solid var(--light-grey);border-radius:var(--radius);padding:20px;display:flex;flex-direction:column;gap:12px}
+.export-card-icon{font-size:28px}
+.export-card-title{font-size:14px;font-weight:700}
+.export-card-desc{font-size:12px;color:var(--mid-grey);line-height:1.5}
+
+/* ── Misc ── */
+.divider{height:1px;background:var(--light-grey);margin:24px 0}
+.flex{display:flex}.items-center{align-items:center}.gap-8{gap:8px}.gap-12{gap:12px}.gap-16{gap:16px}
+.ml-auto{margin-left:auto}.mt-12{margin-top:12px}.mt-16{margin-top:16px}.mt-24{margin-top:24px}
+.text-sm{font-size:13px}.text-xs{font-size:12px}.text-grey{color:var(--mid-grey)}
+.font-bold{font-weight:700}.font-800{font-weight:800}
+.hidden{display:none!important}
+.w-full{width:100%}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:600px){.grid-2{grid-template-columns:1fr}}
+.tag{display:inline-block;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:600;background:var(--light-grey);color:var(--mid-grey)}
+
+/* ── Toast ── */
+#toast{position:fixed;bottom:24px;right:24px;z-index:2000;display:flex;flex-direction:column;gap:8px}
+.toast-item{padding:12px 18px;border-radius:var(--radius-sm);color:white;font-size:13px;font-weight:600;box-shadow:var(--shadow-lg);animation:slideIn .2s ease;max-width:320px}
+.toast-success{background:var(--charcoal)}
+.toast-error{background:#c62828}
+@keyframes slideIn{from{transform:translateX(100%);opacity:0}to{transform:translateX(0);opacity:1}}
+
+/* ── File drop ── */
+.file-drop{border:2px dashed var(--light-grey);border-radius:var(--radius);padding:32px 20px;text-align:center;cursor:pointer;transition:all .2s}
+.file-drop:hover,.file-drop.drag-over{border-color:var(--blue);background:#f0f1ff}
+.file-drop input{display:none}
+.file-drop-icon{font-size:32px;margin-bottom:8px}
+
+/* ── Auth modal ── */
+#auth-modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:3000;display:flex;align-items:center;justify-content:center}
+#auth-modal{background:#fff;border-radius:12px;padding:28px 32px;width:380px;max-width:92vw;box-shadow:0 8px 40px rgba(0,0,0,.18)}
+#auth-modal h3{margin:0 0 6px;font-size:17px;font-weight:700;color:var(--charcoal)}
+#auth-modal p{margin:0 0 20px;font-size:13px;color:var(--mid-grey);line-height:1.5}
+#auth-modal .form-group{margin-bottom:14px}
+#auth-modal label{display:block;font-size:12px;font-weight:600;margin-bottom:4px;color:var(--charcoal)}
+#auth-modal input{width:100%;box-sizing:border-box;padding:8px 10px;border:1.5px solid var(--light-grey);border-radius:6px;font-size:14px;outline:none}
+#auth-modal input:focus{border-color:var(--blue)}
+#auth-modal .modal-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:6px}
+</style>
+</head>
+<body>
+
+<!-- Nav -->
+<nav class="nav">
+  <img src="/static/myhq-logo.svg" alt="myHQ" style="height:28px;width:auto;filter:brightness(0) invert(1)">
+  <div class="nav-sub" style="margin-left:4px">Workspace Onboarding Tool</div>
+  <div class="nav-right">
+    <div id="drive-badge" class="drive-badge disconnected" onclick="connectDrive()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.44 2 2 0 0 1 3.59 1h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.96a16 16 0 0 0 6.13 6.13l1.12-1.38a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+      Connect Drive
+    </div>
+  </div>
+</nav>
+
+<!-- Steps bar -->
+<div class="steps-bar">
+  <div class="step-item active" id="step-nav-1" onclick="goStep(1)">
+    <div class="step-num">1</div> Input Data
+  </div>
+  <div class="step-item" id="step-nav-2" onclick="goStep(2)">
+    <div class="step-num">2</div> Review Centres
+  </div>
+  <div class="step-item" id="step-nav-3" onclick="goStep(3)">
+    <div class="step-num">3</div> Edit & Images
+  </div>
+  <div class="step-item" id="step-nav-4" onclick="goStep(4)">
+    <div class="step-num">4</div> Export
+  </div>
+  <div class="step-item" id="step-nav-lib" onclick="goStep('lib')" style="margin-left:auto">
+    <div class="step-num" style="background:var(--amber);color:var(--charcoal)">📚</div> Library
+  </div>
+</div>
+
+<!-- Main content -->
+<div class="main">
+
+  <!-- ── Step 1: Input ── -->
+  <div id="step-1">
+    <div class="panel">
+      <div class="panel-title">Provider & Availability Data</div>
+      <div class="panel-sub">Enter the provider's availability data source to begin. Supports Google Sheets, Excel files, and websites.</div>
+
+      <div class="grid-2">
+        <div class="form-group">
+          <label>Brand Display Name *</label>
+          <input type="text" id="inp-provider" placeholder="e.g. Regus, Spaces, CommonOffice" oninput="onProviderNameChange()">
+          <div class="input-hint">Becomes <code>building_name</code> in every workspace row. For IWG brands (Regus, Spaces, Signature, etc.) this is auto-detected per centre.</div>
+        </div>
+        <div class="form-group">
+          <label>Brand Slug * <span id="brand-slug-auto-tag" class="tag hidden" style="background:#eef0ff;color:var(--blue)">auto-detected for IWG</span></label>
+          <input type="text" id="inp-brand-slug" placeholder="e.g. regus, spaces, commonoffice">
+          <div class="input-hint">Must match an existing brand slug in the myHQ admin portal. For IWG centres this is auto-detected per sub-brand.</div>
+        </div>
+      </div>
+      <div id="brand-slug-warning" class="alert alert-warn hidden">
+        Brand slug must be pre-created in the myHQ admin portal before onboarding. If you haven't created it yet, do that first at <strong>admin → Brands → New Brand</strong>, then come back with the exact slug.
+      </div>
+      <div class="form-group">
+        <label>Separate Image Folder URL <span style="font-weight:400;color:var(--mid-grey)">(optional)</span></label>
+        <input type="url" id="inp-image-folder" placeholder="Google Drive / Dropbox link">
+        <div class="input-hint">If images are provided separately from the availability data</div>
+      </div>
+
+      <div class="form-group">
+        <label>Availability Data Source</label>
+        <div class="source-tabs">
+          <button class="source-tab active" data-src="sheet" onclick="setSourceType(this,'sheet')">Google Sheet</button>
+          <button class="source-tab" data-src="file" onclick="setSourceType(this,'file')">Upload Excel / CSV</button>
+          <button class="source-tab" data-src="website" onclick="setSourceType(this,'website')">Website URL</button>
+        </div>
+
+        <!-- Google Sheet -->
+        <div id="src-sheet">
+          <input type="url" id="inp-sheet-url" placeholder="https://docs.google.com/spreadsheets/d/...">
+          <div class="input-hint">Google Sheets: Share → Anyone with the link → Viewer. <strong>SharePoint/OneDrive links</strong> are also supported — we'll try to download automatically. <strong>Dropbox</strong> share links also work.</div>
+        </div>
+
+        <!-- File upload -->
+        <div id="src-file" class="hidden">
+          <div class="file-drop" id="file-drop-zone" onclick="document.getElementById('inp-file').click()">
+            <div class="file-drop-icon">📂</div>
+            <div class="font-bold text-sm">Drop your Excel or CSV file here</div>
+            <div class="text-xs text-grey mt-12">or click to browse — .xlsx, .csv supported</div>
+            <input type="file" id="inp-file" accept=".xlsx,.csv,.xls" onchange="handleFileSelect(this)">
+          </div>
+          <div id="file-selected" class="hidden alert alert-info mt-12"></div>
+        </div>
+
+        <!-- Website -->
+        <div id="src-website" class="hidden">
+          <textarea id="inp-website-url" rows="4" placeholder="https://provider.com/space/shoreditch&#10;https://provider.com/space/mayfair&#10;https://provider.com/space/canary-wharf" style="width:100%;box-sizing:border-box;padding:8px 10px;border:1.5px solid var(--light-grey);border-radius:8px;font-size:13px;font-family:inherit;resize:vertical"></textarea>
+          <div class="input-hint">Paste one URL per line — each URL is scraped as a separate space. Or paste a single listing page URL to extract all centres at once.</div>
+        </div>
+      </div>
+
+      <div id="parse-warning" class="hidden"></div>
+
+      <!-- Website manual entry mode -->
+      <div id="website-manual-panel" class="hidden" style="margin-top:20px">
+        <div class="divider"></div>
+        <h3>Website Content — Manual Extraction</h3>
+        <div class="alert alert-info" id="website-manual-msg"></div>
+        <div id="website-subpages" class="hidden">
+          <div class="text-sm font-bold" style="margin-bottom:8px">Found related pages:</div>
+          <div id="website-subpage-links" class="flex gap-8 flex-wrap" style="margin-bottom:16px"></div>
+        </div>
+        <div class="form-group">
+          <label>Paste availability content here <span style="font-weight:400;color:var(--mid-grey)">(copy from the website page)</span></label>
+          <textarea id="website-raw-content" rows="8" placeholder="Paste the text content from the website — centre names, addresses, prices…"></textarea>
+          <div class="input-hint">Paste the text and click "Extract from Text" — we'll try to identify centre names and addresses.</div>
+        </div>
+        <div class="flex gap-8">
+          <button class="btn btn-outline btn-sm" onclick="extractFromText()">Extract from Pasted Text</button>
+          <button class="btn btn-ghost btn-sm" onclick="addManualCentre()">+ Add Centre One by One</button>
+        </div>
+      </div>
+
+      <div class="flex gap-12 mt-24">
+        <button class="btn btn-primary" onclick="parseData()">
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+          Parse Availability Data
+        </button>
+        <button class="btn btn-ghost" onclick="addManualCentre()">+ Add Centre Manually</button>
+      </div>
+      <div id="parse-progress-wrap" style="display:none;margin-top:14px">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+          <span style="font-size:12px;color:#555" id="parse-progress-label">Fetching data...</span>
+          <span style="font-size:11px;color:#888;font-weight:600" id="parse-progress-pct">5%</span>
+        </div>
+        <div style="background:#e5e7eb;border-radius:6px;height:7px;overflow:hidden;width:100%">
+          <div id="parse-progress-bar" style="background:#4f46e5;height:100%;width:5%;border-radius:6px;transition:width 0.5s ease"></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ── Step 2: Review Centres ── -->
+  <div id="step-2" class="hidden">
+    <div class="panel">
+      <div class="flex items-center gap-12">
+        <div>
+          <div class="panel-title">Centre Review</div>
+          <div class="panel-sub" id="step2-sub">Review parsed centres before editing details.</div>
+        </div>
+        <div class="ml-auto flex gap-8">
+          <button class="btn btn-ghost btn-sm" onclick="goStep(1)">← Back</button>
+          <button class="btn btn-primary btn-sm" onclick="goStep(3)">Edit Details →</button>
+        </div>
+      </div>
+
+      <!-- Enrichment progress banner -->
+      <div id="enrich-banner" class="hidden" style="background:#f0f4ff;border:1px solid #c7d2fe;border-radius:8px;padding:10px 16px;margin-top:12px;display:flex;align-items:center;gap:12px">
+        <div class="spinner" id="enrich-spinner" style="width:16px;height:16px;border-width:2px"></div>
+        <div style="flex:1">
+          <div style="font-size:13px;font-weight:600;color:#1E22AA">Enriching data — fetching coordinates, tube connections &amp; descriptions…</div>
+          <div id="enrich-progress-text" style="font-size:12px;color:#666;margin-top:2px">0 / 0 centres enriched</div>
+          <div style="background:#c7d2fe;border-radius:4px;height:4px;overflow:hidden;margin-top:6px;width:100%">
+            <div id="enrich-progress-bar" style="background:#4f46e5;height:100%;width:0%;transition:width 0.5s ease"></div>
+          </div>
+        </div>
+        <span id="enrich-done-badge" class="hidden badge badge-blue">✓ Enrichment complete</span>
+      </div>
+
+      <div class="flex gap-8 mt-16 mb-16" style="flex-wrap:wrap">
+        <input type="text" id="s2-search" placeholder="Filter centres..." style="width:220px" oninput="filterTable()">
+        <button class="btn btn-ghost btn-sm" onclick="addManualCentre()">+ Add</button>
+        <button class="btn btn-ghost btn-sm" id="btn-bulk-delete" onclick="bulkDeleteCentres()" style="color:var(--coral);display:none">✕ Delete Selected</button>
+        <span id="centre-count-badge" class="badge badge-blue" style="align-self:center"></span>
+        <span id="limit-badge" class="hidden badge badge-amber" style="align-self:center">⚠ >20 centres — will split into batches</span>
+      </div>
+
+      <div style="overflow-x:auto">
+        <table class="centre-table" id="centres-table">
+          <thead>
+            <tr>
+              <th style="width:32px"><input type="checkbox" id="select-all-centres" onchange="toggleSelectAll(this)"></th>
+              <th>#</th>
+              <th>Centre Name</th>
+              <th>Address</th>
+              <th>Brand</th>
+              <th>Price/mo</th>
+              <th>Coordinates</th>
+              <th>Tube</th>
+              <th>Images</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="centres-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Step 3: Edit & Images ── -->
+  <div id="step-3" class="hidden">
+    <div class="flex gap-8 mb-16 items-center">
+      <button class="btn btn-ghost btn-sm" onclick="goStep(2)">← Review</button>
+      <h2 style="font-size:18px">Edit Centre Details</h2>
+      <div class="ml-auto flex gap-8">
+        <button class="btn btn-primary" onclick="goStep(4)">Proceed to Export →</button>
+      </div>
+    </div>
+
+    <div class="split-view">
+      <!-- Right: Image panel (sticky) -->
+      <div style="order:2">
+        <div class="image-panel">
+          <div class="image-panel-title" id="img-panel-title">Images</div>
+          <div id="img-panel-centre-name" class="text-xs text-grey mb-12"></div>
+          <div id="img-loading" class="hidden" style="text-align:center;padding:20px">
+            <div class="spinner"></div>
+            <div class="text-xs text-grey mt-12">Fetching images…</div>
+          </div>
+          <div id="img-grid" class="image-grid"></div>
+          <div id="img-empty" class="image-empty hidden">
+            <div style="font-size:32px;margin-bottom:8px">🖼️</div>
+            <div>No images found for this centre.</div>
+            <div class="text-xs mt-12">Check the CDN ref or provide an image folder URL below.</div>
+          </div>
+          <div class="divider"></div>
+          <div class="form-group" style="margin-bottom:0">
+            <label>Image Folder URL (ext_image_folder_url)</label>
+            <input type="url" id="img-folder-input" placeholder="https://drive.google.com/drive/folders/..." oninput="onDriveFolderInput(this)" onchange="updateImageFolder()">
+            <div id="sharepoint-warning" class="hidden" style="margin-top:6px;padding:10px 12px;background:#fdf0f0;border:1px solid #f5c6cb;border-radius:6px;font-size:11px;line-height:1.7;color:#721c24">
+              <strong>SharePoint link detected — cannot auto-fetch images</strong><br>
+              SharePoint requires Microsoft authentication. The tool cannot download images from this link automatically.<br>
+              <strong>Options:</strong>
+              <div style="margin-top:4px">1. Download the images manually and upload them using "Upload Images for this Centre" below</div>
+              <div>2. Ask the brand to re-share the same images in a Google Drive folder shared with <strong>contact@myhq.in</strong></div>
+              <div style="margin-top:4px;color:#856404;background:#fff3cd;padding:4px 8px;border-radius:4px">The SharePoint URL will still be saved in <code>ext_image_folder_url</code> for reference, but myHQ's backend cannot read it either.</div>
+            </div>
+            <div id="drive-url-warning" class="hidden" style="margin-top:4px;padding:4px 8px;background:#fff3cd;border:1px solid #ffc107;border-radius:4px;font-size:11px;color:#856404">
+              ⚠ URL contained <code>/u/0/</code> — auto-cleaned to canonical format
+            </div>
+            <div id="drive-checklist" class="hidden" style="margin-top:8px;padding:10px 12px;background:#f0f7ff;border:1px solid #b3d4f5;border-radius:6px;font-size:11px;line-height:1.8;color:#1a3a5c">
+              <strong style="display:block;margin-bottom:4px">Drive folder checklist</strong>
+              <div>✅ URL format: <code>https://drive.google.com/drive/folders/FOLDER_ID</code> — no <code>/u/0/</code></div>
+              <div>📂 Images flat in folder root — no sub-folders</div>
+              <div>🖼 Files must be <strong>.jpg or .png</strong> only (no HEIC, WebP, BMP)</div>
+              <div>🔢 Name files <code>1.jpg, 2.jpg, 3.jpg…</code> for correct ordering</div>
+              <div style="margin-top:6px;padding:5px 8px;background:#fff3cd;border-radius:4px;color:#856404">
+                📧 <strong>For myHQ platform only:</strong> also share with <strong>contact@myhq.in</strong> as Viewer so the myHQ backend can process the images after export
+              </div>
+            </div>
+            <div class="input-hint" style="margin-top:4px">Will be written to ext_image_folder_url in the output sheet</div>
+          </div>
+          <div class="divider"></div>
+          <!-- Image download links found during scraping -->
+          <div id="img-download-links" class="hidden" style="margin-bottom:14px">
+            <label style="display:block;font-size:12px;font-weight:600;margin-bottom:6px">Image Download Links (found on page)</label>
+            <div id="img-download-links-list"></div>
+            <div class="input-hint">Open these links to download the space's image pack — then upload them below.</div>
+          </div>
+          <div class="divider" id="img-download-divider" style="display:none"></div>
+          <div class="form-group" style="margin-bottom:0">
+            <label>Upload Images for this Centre</label>
+            <div class="flex items-center gap-8" style="flex-wrap:wrap">
+              <label class="btn btn-outline btn-sm" style="cursor:pointer;margin:0" for="img-upload-input">
+                Choose Images
+                <input type="file" id="img-upload-input" multiple accept="image/*" style="display:none" onchange="uploadCentreImages(); updateFileLabel(this, 'img-upload-label')">
+              </label>
+              <span id="img-upload-label" style="font-size:12px;color:#888">No files selected</span>
+            </div>
+            <div class="input-hint">Select one or more image files (hold Shift/Cmd to pick multiple) — will be used for ZIP generation and Drive upload</div>
+          </div>
+        </div>
+
+        <!-- Brand ZIP folder upload (global) -->
+        <div class="panel mt-16" style="padding:16px" id="zip-upload-panel">
+          <div style="font-size:13px;font-weight:700;margin-bottom:8px">Upload Brand Image Folder (ZIP)</div>
+          <div style="font-size:12px;color:#666;margin-bottom:10px">Upload a ZIP containing folders named after each centre (e.g. <code>Brickfields/1.jpg</code>). The tool will match folders to centres automatically.</div>
+          <div class="flex gap-8 items-center" style="flex-wrap:wrap">
+            <label class="btn btn-outline btn-sm" style="cursor:pointer;margin:0" for="zip-folder-input">
+              Choose ZIP
+              <input type="file" id="zip-folder-input" accept=".zip" style="display:none" onchange="updateFileLabel(this, 'zip-folder-label')">
+            </label>
+            <span id="zip-folder-label" style="font-size:12px;color:#888;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">No file selected</span>
+            <button class="btn btn-outline btn-sm" onclick="uploadBrandZip()">Match &amp; Import</button>
+          </div>
+          <div id="zip-upload-result" class="hidden" style="margin-top:8px;font-size:12px;color:#16a34a"></div>
+        </div>
+
+        <!-- Manual image links (global) -->
+        <div class="panel mt-16" style="padding:16px" id="image-links-panel">
+          <div style="font-size:13px;font-weight:700;margin-bottom:4px">Paste Image Links by Centre</div>
+          <div style="font-size:12px;color:#666;margin-bottom:10px">Add image URLs for specific centres — paste multiple URLs (one per line) per space. Centre names are fuzzy-matched so they don't need to be exact.</div>
+
+          <div id="image-links-rows" style="display:flex;flex-direction:column;gap:6px;margin-bottom:8px"></div>
+
+          <div class="flex gap-8 items-center" style="flex-wrap:wrap;margin-bottom:10px">
+            <button class="btn btn-outline btn-sm" onclick="addImageLinkRow()">+ Add Row</button>
+            <label style="font-size:12px;color:#666;margin-left:auto;display:flex;align-items:center;gap:6px;cursor:pointer">
+              <input type="checkbox" id="image-links-replace"> Replace existing images
+            </label>
+          </div>
+
+          <button class="btn btn-primary btn-sm" onclick="applyImageLinks()" style="width:100%">Apply Links</button>
+          <div id="image-links-result" class="hidden" style="margin-top:8px;font-size:12px"></div>
+        </div>
+      </div>
+
+      <!-- Left: Centre nav + editor -->
+      <div style="order:1">
+        <!-- Nav list -->
+        <div class="panel" style="padding:16px;margin-bottom:0;border-radius:12px 12px 0 0">
+          <div class="flex items-center gap-8 mb-12">
+            <div style="font-size:13px;font-weight:700">All Centres</div>
+            <span id="step3-progress-text" class="text-xs text-grey ml-auto"></span>
+          </div>
+          <div class="progress-bar"><div class="progress-fill" id="step3-progress-bar" style="width:0%"></div></div>
+          <div id="centre-nav" class="centre-list-nav mt-12"></div>
+        </div>
+
+        <!-- Editor form -->
+        <div class="panel" style="border-radius:0 0 12px 12px;border-top:none" id="centre-editor">
+          <div id="editor-empty" class="text-sm text-grey" style="padding:20px;text-align:center">
+            Select a centre from the list above to edit its details.
+          </div>
+          <div id="editor-form" class="hidden">
+            <div class="flex items-center gap-8 mb-20">
+              <h3 id="editor-title" style="margin:0"></h3>
+              <div class="ml-auto flex gap-6">
+                <button class="btn btn-ghost btn-sm" id="editor-prev" onclick="navCentre(-1)">← Prev</button>
+                <button class="btn btn-ghost btn-sm" id="editor-next" onclick="navCentre(1)">Next →</button>
+              </div>
+            </div>
+
+            <input type="hidden" id="editor-id">
+
+            <div class="grid-2">
+              <div class="form-group">
+                <label>Centre Name *</label>
+                <input type="text" id="ed-name">
+              </div>
+              <div class="form-group">
+                <label>Building Name (brand/sub-brand) *</label>
+                <input type="text" id="ed-building-name">
+                <div class="input-hint">e.g. Regus, Spaces, Signature — must not equal Centre Name</div>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>Full Address *</label>
+              <input type="text" id="ed-address">
+            </div>
+
+            <div class="grid-2">
+              <div class="form-group">
+                <label>Brand Slug *</label>
+                <input type="text" id="ed-brand-slug" placeholder="e.g. regus, workspace, commonoffice">
+                <div class="input-hint">Must match the slug created in myHQ admin. Set in Step 1 — only change here for IWG sub-brand overrides.</div>
+              </div>
+              <div class="form-group">
+                <label>Monthly Price (£) *</label>
+                <input type="number" id="ed-price" min="0">
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div class="form-group">
+                <label>Latitude</label>
+                <input type="text" id="ed-lat" placeholder="51.5283247">
+              </div>
+              <div class="form-group">
+                <label>Longitude</label>
+                <input type="text" id="ed-lng" placeholder="-0.0898961">
+              </div>
+            </div>
+            <div class="input-hint" style="margin-top:-12px;margin-bottom:16px">
+              ⚠ Output uses <strong>longitude;latitude</strong> order (longitude FIRST). Enter lat/lng separately here — we'll format correctly.
+            </div>
+
+            <div class="form-group">
+              <label>About / Description *</label>
+              <textarea id="ed-about" rows="5" placeholder="2–3 paragraphs describing the centre, building character, key facilities, neighbourhood, and transport context. 150–250 words."></textarea>
+            </div>
+
+            <div class="form-group">
+              <label>Connectivity Details</label>
+              <input type="text" id="ed-connectivity" placeholder="METRO:Old Street:NORTHERN:100;LOCAL:Shoreditch High Street:LONDON_OVERGROUND:400">
+              <div class="input-hint">Format: TYPE:STATION:LINE:METRES — use semicolons, no spaces. Elizabeth Line = METRO. Distance in metres.</div>
+            </div>
+
+            <div class="form-group">
+              <label>Amenities</label>
+              <div class="amenity-grid" id="amenity-chips"></div>
+            </div>
+
+            <div class="form-group">
+              <label>IWG CDN Reference (for auto image fetch)</label>
+              <input type="number" id="ed-cdn-ref" placeholder="e.g. 3776">
+              <div class="input-hint">Leave blank if not an IWG centre. Change this if images are wrong.</div>
+            </div>
+
+            <div id="editor-validation" class="hidden"></div>
+
+            <div class="flex gap-8 mt-20">
+              <button class="btn btn-primary" onclick="saveCentre()">Save Centre</button>
+              <button class="btn btn-ghost" onclick="reloadImages()">🔄 Reload Images</button>
+              <button class="btn btn-ghost ml-auto" style="color:var(--coral);border-color:var(--coral)" onclick="deleteCentre()">Delete</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Step 4: Export ── -->
+  <div id="step-4" class="hidden">
+    <div class="panel">
+      <div class="panel-title">Generate & Export</div>
+      <div class="panel-sub">Create the myHQ onboarding XLSX, image ZIP, and Google Drive folders.</div>
+
+      <div id="step4-summary" class="alert alert-info mb-16"></div>
+
+      <div class="export-grid">
+
+        <!-- XLSX -->
+        <div class="export-card">
+          <div class="export-card-icon">📊</div>
+          <div class="export-card-title">Onboarding XLSX</div>
+          <div class="export-card-desc">Generates the correctly formatted myHQ workspace onboarding file with all 4 active tabs filled. Split into batches of 20 automatically.</div>
+          <button class="btn btn-primary w-full" onclick="generateXlsx(false)" id="btn-gen-xlsx">Generate XLSX</button>
+          <button class="btn btn-outline w-full" onclick="generateXlsx(true)" id="btn-gen-xlsx-nolinks" style="margin-top:4px">Generate XLSX (data only, no Drive links)</button>
+          <div id="xlsx-files" class="hidden flex-col gap-6 mt-12"></div>
+        </div>
+
+        <!-- ZIP -->
+        <div class="export-card">
+          <div class="export-card-icon">🗜️</div>
+          <div class="export-card-title">Image ZIP (manual upload)</div>
+          <div class="export-card-desc">Downloads a ZIP with the folder structure: Brand → Space Name → 1.jpg, 2.jpg, 3.jpg. Use for manual Drive upload if needed.</div>
+          <button class="btn btn-amber w-full" onclick="generateZip()" id="btn-gen-zip">Generate &amp; Download ZIP</button>
+          <div id="zip-progress" class="hidden">
+            <div style="display:flex;justify-content:space-between;font-size:11px;color:#888;margin-bottom:3px">
+              <span>Downloading images and building ZIP…</span>
+              <span id="zip-progress-pct">10%</span>
+            </div>
+            <div class="progress-bar"><div class="progress-fill" id="zip-progress-fill" style="width:10%"></div></div>
+          </div>
+        </div>
+
+        <!-- Drive -->
+        <div class="export-card" id="drive-export-card">
+          <div class="export-card-icon">📁</div>
+          <div class="export-card-title">Google Drive Folders</div>
+          <div class="export-card-desc">One click does everything in order: creates a folder per centre on your Drive → uploads their images → <strong>downloads the XLSX with the centre folder links already filled in</strong>. No need to click Generate XLSX separately.</div>
+          <div id="drive-card-content">
+            <button class="btn btn-outline w-full" id="btn-drive-connect" onclick="connectDrive()">Connect Google Drive</button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Save to Library -->
+    <div class="panel" style="border:1.5px solid var(--amber)">
+      <div class="flex items-center gap-12">
+        <div>
+          <div class="panel-title">📚 Save to Library</div>
+          <div class="panel-sub" style="margin-bottom:0">Permanently stores all centres from this session so they're searchable in the Library tab.</div>
+        </div>
+        <div class="ml-auto">
+          <button class="btn btn-amber" onclick="saveToLibrary()">Save Centres to Library</button>
+        </div>
+      </div>
+      <div class="form-group mt-16" style="margin-bottom:0">
+        <label>Source URL (for reference)</label>
+        <input type="url" id="library-source-url" placeholder="https://docs.google.com/spreadsheets/d/... or website URL">
+      </div>
+    </div>
+
+    <!-- Upload existing sheet to library -->
+    <div class="panel" style="border:1.5px solid #c7d2fe">
+      <div class="panel-title">📂 Upload Existing Brand Sheet to Library</div>
+      <div class="panel-sub">Already done a brand manually? Upload the onboarding XLSX here and the tool will store those centres in the library so they appear in the combined inventory.</div>
+      <div style="display:flex;align-items:center;gap:12px;margin-top:14px;flex-wrap:wrap">
+        <input type="text" id="upload-sheet-brand" placeholder="Brand name (e.g. Regus)" style="flex:1;min-width:140px">
+        <input type="text" id="upload-sheet-slug" placeholder="Brand slug (e.g. regus)" style="flex:1;min-width:140px">
+        <label class="btn btn-outline" style="cursor:pointer;margin:0">
+          Choose XLSX(s)
+          <input type="file" accept=".xlsx" multiple style="display:none" id="upload-sheet-file" onchange="uploadSheetToLibrary(this)">
+        </label>
+      </div>
+      <div id="upload-sheet-progress" style="display:none;margin-top:10px">
+        <div style="display:flex;justify-content:space-between;font-size:11px;color:#555;margin-bottom:4px">
+          <span id="upload-sheet-progress-label">Uploading...</span>
+          <span id="upload-sheet-progress-pct">0%</span>
+        </div>
+        <div style="background:#e5e7eb;border-radius:6px;height:6px;overflow:hidden">
+          <div id="upload-sheet-progress-bar" style="background:#4f46e5;height:100%;width:0%;border-radius:6px;transition:width 0.3s ease"></div>
+        </div>
+      </div>
+      <div id="upload-sheet-result" style="margin-top:10px;font-size:12px;display:none"></div>
+    </div>
+
+    <!-- Validation summary -->
+    <div class="panel" id="validation-panel">
+      <div class="panel-title">Pre-Export Validation</div>
+      <div id="validation-list"></div>
+    </div>
+  </div>
+
+  <!-- ── Library ── -->
+  <div id="step-lib" class="hidden">
+    <div class="panel">
+      <div class="flex items-center gap-12 mb-20">
+        <div>
+          <div class="panel-title">📚 Centre Library</div>
+          <div class="panel-sub" style="margin-bottom:0">All centres that have been onboarded through this tool.</div>
+        </div>
+        <div class="ml-auto flex gap-8">
+          <button class="btn btn-outline btn-sm" onclick="downloadCombinedInventory()" id="btn-download-inventory">⬇ Download Combined Inventory</button>
+          <button class="btn btn-primary btn-sm" onclick="goStep(1)">+ New Session</button>
+        </div>
+      </div>
+
+      <div class="flex gap-8 mb-16">
+        <input type="text" id="lib-search" placeholder="Search by centre name or address…" style="flex:1" oninput="loadLibrary()">
+        <select id="lib-provider-filter" style="width:180px" onchange="loadLibrary()">
+          <option value="">All providers</option>
+        </select>
+        <span id="lib-count" class="badge badge-blue" style="align-self:center"></span>
+      </div>
+
+      <div id="lib-loading" class="hidden" style="text-align:center;padding:32px">
+        <div class="spinner"></div>
+      </div>
+
+      <div id="lib-empty" class="hidden" style="text-align:center;padding:40px;color:var(--mid-grey)">
+        <div style="font-size:40px;margin-bottom:12px">📚</div>
+        <div class="font-bold">No centres in library yet.</div>
+        <div class="text-sm mt-12">Process and export centres, then click "Save to Library" to add them here.</div>
+      </div>
+
+      <div id="lib-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px"></div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Lightbox -->
+<div class="image-lightbox" id="lightbox" onclick="closeLightbox()">
+  <button class="lightbox-close" onclick="closeLightbox()">×</button>
+  <img class="lightbox-img" id="lightbox-img" src="" alt="">
+</div>
+
+<!-- Toast container -->
+<!-- Password-protected page modal -->
+<div id="auth-modal-overlay" style="display:none">
+  <div id="auth-modal">
+    <h3>Password Protected Page</h3>
+    <p id="auth-modal-desc">This page requires a username and/or password to access. Enter your credentials below and the tool will retry automatically.</p>
+    <div class="form-group">
+      <label>Username <span style="font-weight:400;color:var(--mid-grey)">(leave blank if not required)</span></label>
+      <input type="text" id="auth-username" placeholder="username" autocomplete="username">
+    </div>
+    <div class="form-group">
+      <label>Password</label>
+      <input type="password" id="auth-password" placeholder="password" autocomplete="current-password">
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost btn-sm" onclick="closeAuthModal()">Cancel</button>
+      <button class="btn btn-sm" onclick="submitWithAuth()" style="background:var(--blue);color:#fff">Retry with credentials</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// ── State ────────────────────────────────────────────────────────────────────
+let centres = [];
+let activeCentreId = null;
+let sourceType = 'sheet';
+let driveConnected = false;
+let driveEmail = null;
+let driveIsMyhq = null;
+const APPROVED_AMENITIES = [];
+// Drive job state — persists across tab switches
+let driveJobState = { running: false, step: '', completed: 0, total: 0, pollInterval: null };
+
+// ── Init ─────────────────────────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', async () => {
+  // Check URL params
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('drive_connected') === '1') {
+    driveConnected = true;
+    toast('Google Drive connected successfully!', 'success');
+    window.history.replaceState({}, '', '/');
+  }
+
+  await Promise.all([loadDriveStatus(), loadAmenities(), loadExistingSession()]);
+  setupFileDrop();
+});
+
+async function loadDriveStatus() {
+  const r = await fetch('/api/drive/status').then(r => r.json());
+  driveConnected = r.connected;
+  driveEmail = r.email || null;
+  driveIsMyhq = r.is_myhq_account;
+  updateDriveBadge();
+}
+
+async function loadAmenities() {
+  const r = await fetch('/api/amenities').then(r => r.json());
+  APPROVED_AMENITIES.push(...(r.amenities || []));
+}
+
+async function loadExistingSession() {
+  const r = await fetch('/api/centres').then(r => r.json());
+  if (r.centres && r.centres.length > 0) {
+    centres = r.centres;
+    // Do NOT restore provider_name into Step 1 — user should type it fresh for each operator
+    renderTable();
+  }
+}
+
+// ── Steps ────────────────────────────────────────────────────────────────────
+function goStep(n) {
+  const steps = [1,2,3,4];
+  steps.forEach(s => {
+    document.getElementById(`step-${s}`).classList.toggle('hidden', s !== n);
+    const nav = document.getElementById(`step-nav-${s}`);
+    nav.classList.remove('active');
+    if (s < n) nav.classList.add('done'); else nav.classList.remove('done');
+    if (s === n) nav.classList.add('active');
+  });
+  // Library
+  document.getElementById('step-lib').classList.toggle('hidden', n !== 'lib');
+  document.getElementById('step-nav-lib').classList.toggle('active', n === 'lib');
+
+  if (n === 2) { renderTable(); startEnrichment(); }
+  if (n === 3) renderStep3();
+  if (n === 4) {
+    renderStep4();
+    // Pre-fill source URL from whatever was entered
+    const su = document.getElementById('library-source-url');
+    if (su && !su.value) {
+      su.value = document.getElementById('inp-sheet-url')?.value ||
+                 document.getElementById('inp-website-url')?.value || '';
+    }
+  }
+  if (n === 'lib') loadLibrary();
+}
+
+// ── Enrichment (geocoding + TfL connectivity + about) ────────────────────────
+let enrichPolling = null;
+let enrichStarted = false;
+
+async function startEnrichment() {
+  if (enrichStarted || centres.length === 0) return;
+  // Only trigger if any centres are missing coordinates or connectivity
+  const needsEnrich = centres.some(c => !c.lat || !c.lng || !c.connectivity);
+  if (!needsEnrich) return;
+
+  enrichStarted = true;
+  document.getElementById('enrich-banner').classList.remove('hidden');
+  document.getElementById('enrich-banner').style.display = 'flex';
+
+  try {
+    await fetch('/api/enrich-all', { method: 'POST' });
+    pollEnrichStatus();
+  } catch(e) {
+    document.getElementById('enrich-banner').classList.add('hidden');
+  }
+}
+
+function pollEnrichStatus() {
+  if (enrichPolling) clearInterval(enrichPolling);
+  enrichPolling = setInterval(async () => {
+    try {
+      const r = await fetch('/api/enrich-status');
+      const d = await r.json();
+      const ePct = d.total > 0 ? Math.round(d.enriched / d.total * 100) : 0;
+      document.getElementById('enrich-progress-text').textContent =
+        `${d.enriched} / ${d.total} centres enriched — ${ePct}%`;
+      document.getElementById('enrich-progress-bar').style.width = ePct + '%';
+      if (d.done) {
+        clearInterval(enrichPolling);
+        document.getElementById('enrich-spinner').style.display = 'none';
+        document.getElementById('enrich-done-badge').classList.remove('hidden');
+        // Refresh table with updated data
+        const cr = await fetch('/api/centres');
+        const cd = await cr.json();
+        if (cd.centres) {
+          centres = cd.centres;
+          renderTable();
+        }
+        setTimeout(() => {
+          document.getElementById('enrich-banner').style.display = 'none';
+        }, 3000);
+      }
+    } catch(e) { clearInterval(enrichPolling); }
+  }, 2500);
+}
+
+// ── Source type ──────────────────────────────────────────────────────────────
+function setSourceType(btn, type) {
+  sourceType = type;
+  document.querySelectorAll('.source-tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  ['sheet','file','website'].forEach(t => {
+    document.getElementById(`src-${t}`).classList.toggle('hidden', t !== type);
+  });
+}
+
+// ── File drop ────────────────────────────────────────────────────────────────
+function setupFileDrop() {
+  const zone = document.getElementById('file-drop-zone');
+  zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('drag-over'); });
+  zone.addEventListener('dragleave', () => zone.classList.remove('drag-over'));
+  zone.addEventListener('drop', e => {
+    e.preventDefault();
+    zone.classList.remove('drag-over');
+    const f = e.dataTransfer.files[0];
+    if (f) applyFile(f);
+  });
+}
+
+function handleFileSelect(input) {
+  if (input.files[0]) applyFile(input.files[0]);
+}
+
+function applyFile(file) {
+  const el = document.getElementById('file-selected');
+  el.className = 'alert alert-info mt-12';
+  el.textContent = `📎 Selected: ${file.name} (${(file.size/1024).toFixed(1)} KB)`;
+  el.classList.remove('hidden');
+  document.getElementById('inp-file')._file = file;
+}
+
+// ── Auth modal ───────────────────────────────────────────────────────────────
+let _pendingAuthFd = null;
+
+function showAuthModal(fd) {
+  _pendingAuthFd = fd;
+  document.getElementById('auth-username').value = '';
+  document.getElementById('auth-password').value = '';
+  document.getElementById('auth-modal-overlay').style.display = 'flex';
+  setTimeout(() => document.getElementById('auth-password').focus(), 50);
+}
+
+function closeAuthModal() {
+  document.getElementById('auth-modal-overlay').style.display = 'none';
+  _pendingAuthFd = null;
+}
+
+async function submitWithAuth() {
+  const username = document.getElementById('auth-username').value.trim();
+  const password = document.getElementById('auth-password').value;
+  if (!password && !username) { toast('Please enter a password', 'error'); return; }
+  document.getElementById('auth-modal-overlay').style.display = 'none';
+
+  const fd = _pendingAuthFd;
+  _pendingAuthFd = null;
+  if (!fd) return;
+
+  fd.set('page_username', username);
+  fd.set('page_password', password);
+  await _doParse(fd);
+}
+
+document.getElementById('auth-password').addEventListener('keydown', e => {
+  if (e.key === 'Enter') submitWithAuth();
+});
+
+// ── Parse ────────────────────────────────────────────────────────────────────
+const IWG_BRANDS = {
+  'regus': ['regus'], 'spaces': ['spaces'], 'signature': ['signature'],
+  'clubhouse': ['clubhouse'], 'homework': ['homework'], 'hq': ['hq'],
+  'iwg': ['regus','spaces','signature','clubhouse','homework','hq'],
+};
+const IWG_BRAND_NAMES = new Set(['regus','spaces','signature','clubhouse','homework','hq','iwg']);
+
+function onProviderNameChange() {
+  const name = document.getElementById('inp-provider').value.trim().toLowerCase();
+  const slugInput = document.getElementById('inp-brand-slug');
+  const autoTag = document.getElementById('brand-slug-auto-tag');
+  const warning = document.getElementById('brand-slug-warning');
+
+  if (IWG_BRAND_NAMES.has(name)) {
+    autoTag.classList.remove('hidden');
+    slugInput.value = name === 'iwg' ? 'regus' : name;
+    slugInput.style.opacity = '0.5';
+    warning.classList.add('hidden');
+  } else {
+    autoTag.classList.add('hidden');
+    slugInput.style.opacity = '1';
+    if (name && !slugInput.value) {
+      slugInput.value = name.toLowerCase().replace(/[^a-z0-9]/g, '');
+    }
+    if (name && slugInput.value) {
+      warning.classList.remove('hidden');
+    } else {
+      warning.classList.add('hidden');
+    }
+  }
+}
+
+async function parseData() {
+  const provider = document.getElementById('inp-provider').value.trim();
+  const brandSlug = document.getElementById('inp-brand-slug').value.trim();
+  if (!provider) { toast('Please enter a brand display name first', 'error'); return; }
+  if (!brandSlug) { toast('Please enter the brand slug (must exist in myHQ admin)', 'error'); return; }
+
+  const fd = new FormData();
+  fd.append('source_type', sourceType);
+  fd.append('provider_name', provider);
+  fd.append('brand_slug', brandSlug);
+  fd.append('image_folder_url', document.getElementById('inp-image-folder').value.trim());
+
+  if (sourceType === 'sheet') {
+    const url = document.getElementById('inp-sheet-url').value.trim();
+    if (!url) { toast('Please enter a Google Sheet URL', 'error'); return; }
+    fd.append('sheet_url', url);
+  } else if (sourceType === 'file') {
+    const inp = document.getElementById('inp-file');
+    const file = inp._file || (inp.files && inp.files[0]);
+    if (!file) { toast('Please select a file', 'error'); return; }
+    fd.append('file', file);
+  } else {
+    const raw = document.getElementById('inp-website-url').value;
+    const urls = raw.split('\n').map(u => u.trim()).filter(u => u.startsWith('http'));
+    if (!urls.length) { toast('Please enter at least one website URL', 'error'); return; }
+    fd.append('website_urls', urls.join('\n'));
+  }
+
+  await _doParse(fd);
+}
+
+async function _doParse(fd) {
+  showParseWarning('');
+  const btn = document.querySelector('[onclick="parseData()"]');
+  const progWrap = document.getElementById('parse-progress-wrap');
+  const progBar = document.getElementById('parse-progress-bar');
+  const progLabel = document.getElementById('parse-progress-label');
+  btn.disabled = true;
+  btn.innerHTML = '<div class="spinner" style="width:16px;height:16px;border-width:2px"></div> Parsing...';
+
+  // Smooth asymptotic animation — approaches 90% continuously, never gets stuck
+  const progPct = document.getElementById('parse-progress-pct');
+  const setParseProgress = (p, label) => {
+    const w = Math.round(p) + '%';
+    progBar.style.width = w;
+    progLabel.textContent = label;
+    progPct.textContent = w;
+  };
+  const parseLabels = [[0,'Fetching data...'],[20,'Fetching sheet data...'],[40,'Parsing centres...'],[65,'Processing images...'],[80,'Almost done...']];
+  const getParseLabel = p => [...parseLabels].reverse().find(([t]) => p >= t)[1];
+  progWrap.style.display = 'block';
+  setParseProgress(2, 'Fetching data...');
+  const parseStart = Date.now();
+  const parseHalfLife = 9000; // ms — reach ~50% in ~9s, slows to a crawl near 90%
+  let parseRaf;
+  const animateParse = () => {
+    const elapsed = Date.now() - parseStart;
+    const p = 90 * (1 - Math.exp(-elapsed / parseHalfLife));
+    setParseProgress(p, getParseLabel(p));
+    if (p < 89.5) parseRaf = requestAnimationFrame(animateParse);
+  };
+  parseRaf = requestAnimationFrame(animateParse);
+
+  const resetBtn = () => {
+    btn.disabled = false;
+    btn.innerHTML = '<svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg> Parse Availability Data';
+  };
+
+  try {
+    const controller = new AbortController();
+    const isWebsite = fd.get('source_type') === 'website';
+    const timeoutMs = isWebsite ? 600000 : 120000; // 10 min for website scraping, 2 min otherwise
+    const parseTimeout = setTimeout(() => controller.abort(), timeoutMs);
+    const r = await fetch('/api/parse', { method: 'POST', body: fd, signal: controller.signal });
+    clearTimeout(parseTimeout);
+    const data = await r.json();
+    cancelAnimationFrame(parseRaf);
+    setParseProgress(100, 'Done!');
+    setTimeout(() => { progWrap.style.display = 'none'; }, 800);
+    resetBtn();
+
+    if (data.needs_auth) {
+      showParseWarning('This page is password-protected. Enter your credentials to continue.', 'warn');
+      showAuthModal(fd);
+      return;
+    }
+
+    if (data.error && !data.warning) {
+      if (data.switch_to_upload) {
+        showParseWarning(data.error, 'warn');
+        // Auto-switch to file upload tab with helpful message
+        setSourceType(document.querySelector('[data-src="file"]'), 'file');
+        toast('Switched to file upload — please download the file and upload it here', 'error');
+      } else {
+        showParseWarning(data.error, 'error');
+      }
+      return;
+    }
+    if (data.warning) {
+      showParseWarning(data.message, 'warn');
+    }
+    if (data.website_mode) {
+      // Show manual entry panel for website content
+      const panel = document.getElementById('website-manual-panel');
+      panel.classList.remove('hidden');
+      document.getElementById('website-manual-msg').textContent = data.message;
+      if (data.raw_text) document.getElementById('website-raw-content').value = data.raw_text;
+      if (data.sub_pages && data.sub_pages.length) {
+        const subEl = document.getElementById('website-subpages');
+        subEl.classList.remove('hidden');
+        const linksEl = document.getElementById('website-subpage-links');
+        linksEl.innerHTML = data.sub_pages.map(u =>
+          `<a href="${esc(u)}" target="_blank" class="tag" style="cursor:pointer">${esc(u.split('/').pop() || u)}</a>`
+        ).join('');
+      }
+      return;
+    }
+    if (data.centres) {
+      centres = data.centres;
+      enrichStarted = false; // reset so enrichment runs fresh
+      if (enrichPolling) { clearInterval(enrichPolling); enrichPolling = null; }
+      if (data.warning) {
+        toast(data.message || `Parsed ${data.count} centres — please fill in missing details`, 'success');
+      } else {
+        toast(`Parsed ${data.count} centres successfully!`, 'success');
+      }
+      goStep(2);
+    }
+  } catch(e) {
+    cancelAnimationFrame(parseRaf);
+    progWrap.style.display = 'none';
+    resetBtn();
+    const msg = e.name === 'AbortError'
+      ? 'Parse timed out — for many URLs this can take a while. Try fewer URLs at once, or paste content manually.'
+      : 'Could not reach the server — please refresh the page and try again';
+    showParseWarning(msg, 'error');
+    toast(msg, 'error');
+  }
+}
+
+function showParseWarning(msg, type='warn') {
+  const el = document.getElementById('parse-warning');
+  if (!msg) { el.classList.add('hidden'); return; }
+  el.className = `alert alert-${type === 'error' ? 'error' : 'warn'}`;
+  el.textContent = msg;
+  el.classList.remove('hidden');
+}
+
+
+function detectBrand(name) {
+  const l = name.toLowerCase();
+  if (l.startsWith('homework')) return ['HomeWork', 'homework'];
+  if (l.startsWith('clubhouse')) return ['Clubhouse', 'clubhouse'];
+  const spaces = ['vision 25','the conductor','sugar house island','white city','battersea power station','paddington sheldon square'];
+  const sigs = ["spencer house","sterling house","regent street st james's","mayfair hanover square"];
+  const hq = ['sabichi house'];
+  if (spaces.includes(l)) return ['Spaces', 'spaces'];
+  if (sigs.includes(l)) return ['Signature', 'signature'];
+  if (hq.includes(l)) return ['HQ', 'hq'];
+  return ['Regus', 'regus'];
+}
+
+// ── Step 2: Table ─────────────────────────────────────────────────────────────
+function renderTable(filter='') {
+  const tbody = document.getElementById('centres-tbody');
+  tbody.innerHTML = '';
+  const filtered = centres.filter(c =>
+    !filter || c.name.toLowerCase().includes(filter.toLowerCase()) ||
+    (c.address || '').toLowerCase().includes(filter.toLowerCase())
+  );
+
+  document.getElementById('centre-count-badge').textContent = `${centres.length} centre${centres.length !== 1 ? 's' : ''}`;
+  document.getElementById('limit-badge').classList.toggle('hidden', centres.length <= 20);
+  document.getElementById('step2-sub').textContent =
+    `${centres.length} centre${centres.length !== 1 ? 's' : ''} found. Review and proceed to edit details.`;
+
+  filtered.forEach((c, i) => {
+    const tr = document.createElement('tr');
+    tr.dataset.id = c.id;
+    const imgCount = (c.image_urls || []).length;
+    tr.innerHTML = `
+      <td><input type="checkbox" class="centre-checkbox" value="${c.id}" onchange="onCentreCheckbox()"></td>
+      <td>${c.id}</td>
+      <td><strong>${esc(c.name)}</strong></td>
+      <td class="text-sm text-grey">${esc(c.address || '—')}</td>
+      <td><span class="badge badge-blue">${esc(c.brand_slug)}</span></td>
+      <td>${c.price ? '£' + c.price : '—'}</td>
+      <td class="text-xs" style="font-family:monospace">${c.lat && c.lng ? `${parseFloat(c.lat).toFixed(5)},${parseFloat(c.lng).toFixed(5)}` : '<span style="color:#e05">missing</span>'}</td>
+      <td class="text-xs">${c.connectivity ? '<span style="color:#16a34a">✓ tube</span>' : (c.lat ? '<span style="color:#999">pending</span>' : '<span style="color:#e05">—</span>')}</td>
+      <td><span class="img-count ${imgCount > 0 ? 'has-imgs' : ''}">${imgCount > 0 ? '🖼 ' + imgCount : '—'}</span></td>
+      <td>
+        <div class="centre-row-actions">
+          <button class="btn btn-outline btn-sm" onclick="editCentre(${c.id})">Edit</button>
+          <button class="btn btn-ghost btn-sm" style="color:var(--coral)" onclick="removeCentre(${c.id})">✕</button>
+        </div>
+      </td>
+    `;
+    tbody.appendChild(tr);
+  });
+
+  if (!filtered.length) {
+    tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;padding:32px;color:var(--mid-grey)">No centres found</td></tr>`;
+  }
+}
+
+function filterTable() {
+  renderTable(document.getElementById('s2-search').value);
+}
+
+function editCentre(id) {
+  goStep(3);
+  setTimeout(() => openCentreEditor(id), 100);
+}
+
+function toggleSelectAll(cb) {
+  document.querySelectorAll('.centre-checkbox').forEach(c => c.checked = cb.checked);
+  onCentreCheckbox();
+}
+
+function onCentreCheckbox() {
+  const any = document.querySelectorAll('.centre-checkbox:checked').length > 0;
+  document.getElementById('btn-bulk-delete').style.display = any ? '' : 'none';
+  const all = document.querySelectorAll('.centre-checkbox');
+  const checked = document.querySelectorAll('.centre-checkbox:checked');
+  const selectAll = document.getElementById('select-all-centres');
+  if (selectAll) selectAll.indeterminate = checked.length > 0 && checked.length < all.length;
+  if (selectAll) selectAll.checked = checked.length === all.length && all.length > 0;
+}
+
+async function bulkDeleteCentres() {
+  const checked = [...document.querySelectorAll('.centre-checkbox:checked')];
+  if (!checked.length) return;
+  const ids = checked.map(c => parseInt(c.value));
+  await Promise.all(ids.map(id => fetch(`/api/centre/${id}`, { method: 'DELETE' })));
+  centres = centres.filter(c => !ids.includes(c.id));
+  document.getElementById('select-all-centres').checked = false;
+  document.getElementById('btn-bulk-delete').style.display = 'none';
+  renderTable();
+  toast(`Deleted ${ids.length} centre${ids.length !== 1 ? 's' : ''}`, 'success');
+}
+
+async function removeCentre(id) {
+  await fetch(`/api/centre/${id}`, { method: 'DELETE' });
+  centres = centres.filter(c => c.id !== id);
+  renderTable();
+}
+
+// ── Step 3: Editor ─────────────────────────────────────────────────────────────
+function renderStep3() {
+  const linksRows = document.getElementById('image-links-rows');
+  if (linksRows && linksRows.children.length === 0) addImageLinkRow();
+
+  const nav = document.getElementById('centre-nav');
+  nav.innerHTML = '';
+  centres.forEach(c => {
+    const item = document.createElement('div');
+    item.className = 'centre-nav-item' + (c.id === activeCentreId ? ' active' : '');
+    item.id = `nav-${c.id}`;
+    item.innerHTML = `
+      <span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(c.name)}</span>
+      <div class="centre-nav-status"></div>
+    `;
+    item.onclick = () => openCentreEditor(c.id);
+    nav.appendChild(item);
+  });
+  updateStep3Progress();
+  if (activeCentreId) openCentreEditor(activeCentreId);
+  else if (centres.length) openCentreEditor(centres[0].id);
+}
+
+function updateStep3Progress() {
+  const done = centres.filter(c => c._reviewed).length;
+  const pct = centres.length ? (done / centres.length * 100).toFixed(0) : 0;
+  document.getElementById('step3-progress-bar').style.width = pct + '%';
+  document.getElementById('step3-progress-text').textContent = `${done}/${centres.length} reviewed`;
+}
+
+async function openCentreEditor(id) {
+  activeCentreId = id;
+  const c = centres.find(c => c.id === id);
+  if (!c) return;
+
+  // Update nav
+  document.querySelectorAll('.centre-nav-item').forEach(el => el.classList.remove('active'));
+  const navItem = document.getElementById(`nav-${id}`);
+  if (navItem) { navItem.classList.add('active'); navItem.scrollIntoView({block:'nearest'}); }
+
+  // Populate form
+  document.getElementById('editor-empty').classList.add('hidden');
+  document.getElementById('editor-form').classList.remove('hidden');
+  document.getElementById('editor-title').textContent = c.name;
+  document.getElementById('editor-id').value = c.id;
+  document.getElementById('ed-name').value = c.name || '';
+  document.getElementById('ed-building-name').value = c.building_name || '';
+  document.getElementById('ed-address').value = c.address || '';
+  // Use centre's brand slug, falling back to the session-level brand slug from Step 1
+  document.getElementById('ed-brand-slug').value = c.brand_slug ||
+    document.getElementById('inp-brand-slug')?.value || '';
+  document.getElementById('ed-price').value = c.price || '';
+  document.getElementById('ed-lat').value = c.lat || '';
+  document.getElementById('ed-lng').value = c.lng || '';
+  document.getElementById('ed-about').value = c.about || '';
+  document.getElementById('ed-connectivity').value = c.connectivity || '';
+  document.getElementById('ed-cdn-ref').value = c.cdn_ref || '';
+  const folderUrl = c.ext_image_folder_url || c.drive_folder_url || '';
+  document.getElementById('img-folder-input').value = folderUrl;
+  document.getElementById('drive-url-warning').classList.add('hidden');
+  document.getElementById('drive-checklist').classList.toggle('hidden', !folderUrl.includes('drive.google.com'));
+  document.getElementById('sharepoint-warning').classList.toggle('hidden', !folderUrl.includes('sharepoint.com'));
+
+  // Nav prev/next
+  const idx = centres.findIndex(c => c.id === id);
+  document.getElementById('editor-prev').disabled = idx === 0;
+  document.getElementById('editor-next').disabled = idx === centres.length - 1;
+
+  renderAmenityChips(c.amenities || []);
+  clearEditorValidation();
+  loadImages(id);
+
+  // Image panel label
+  document.getElementById('img-panel-title').textContent = 'Images — ' + c.name;
+  document.getElementById('img-panel-centre-name').textContent = c.cdn_ref ? `CDN ref: ${c.cdn_ref}` : 'No CDN ref';
+
+  // Image download links (from scraped page)
+  const dlPanel = document.getElementById('img-download-links');
+  const dlList = document.getElementById('img-download-links-list');
+  const dlLinks = c.image_download_urls || [];
+  if (dlLinks.length) {
+    dlList.innerHTML = dlLinks.map(u =>
+      `<a href="${esc(u)}" target="_blank" style="display:block;font-size:12px;color:var(--blue);word-break:break-all;margin-bottom:3px">${esc(u)}</a>`
+    ).join('');
+    dlPanel.classList.remove('hidden');
+  } else {
+    dlPanel.classList.add('hidden');
+  }
+}
+
+function renderAmenityChips(selected) {
+  const grid = document.getElementById('amenity-chips');
+  grid.innerHTML = '';
+  APPROVED_AMENITIES.forEach(a => {
+    const chip = document.createElement('div');
+    chip.className = 'amenity-chip' + (selected.includes(a.slug) ? ' selected' : '');
+    chip.dataset.slug = a.slug;
+    chip.textContent = a.desc;
+    chip.onclick = () => chip.classList.toggle('selected');
+    grid.appendChild(chip);
+  });
+}
+
+function getSelectedAmenities() {
+  return [...document.querySelectorAll('#amenity-chips .amenity-chip.selected')].map(c => c.dataset.slug);
+}
+
+async function loadImages(id) {
+  const grid = document.getElementById('img-grid');
+  const loading = document.getElementById('img-loading');
+  const empty = document.getElementById('img-empty');
+  grid.innerHTML = '';
+  loading.classList.remove('hidden');
+  empty.classList.add('hidden');
+
+  const r = await fetch(`/api/images/${id}`).then(r => r.json());
+  loading.classList.add('hidden');
+
+  const urls = r.urls || [];
+  if (!urls.length) {
+    empty.classList.remove('hidden');
+    return;
+  }
+  urls.forEach((url, i) => {
+    const img = document.createElement('img');
+    img.className = 'image-thumb';
+    img.src = resolveImageUrl(url);
+    img.alt = `Image ${i+1}`;
+    img.title = `${i+1}.jpg`;
+    img.onerror = () => img.style.display = 'none';
+    img.onclick = () => openLightbox(img.src);
+    grid.appendChild(img);
+  });
+
+  const c = centres.find(c => c.id === id);
+  if (c) c.image_urls = urls;
+}
+
+async function reloadImages() {
+  if (!activeCentreId) return;
+  const c = centres.find(c => c.id === activeCentreId);
+  if (c) {
+    c.cdn_ref = parseInt(document.getElementById('ed-cdn-ref').value) || c.cdn_ref;
+    await fetch(`/api/centre/${activeCentreId}`, {
+      method: 'PUT', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({cdn_ref: c.cdn_ref})
+    });
+  }
+  await loadImages(activeCentreId);
+}
+
+async function uploadCentreImages() {
+  if (!activeCentreId) return;
+  const input = document.getElementById('img-upload-input');
+  if (!input.files.length) return;
+  const fd = new FormData();
+  fd.append('cid', activeCentreId);
+  for (const f of input.files) fd.append('images', f);
+  const r = await fetch('/api/upload-centre-images', { method: 'POST', body: fd });
+  const d = await r.json();
+  if (d.ok) {
+    const c = centres.find(c => c.id === activeCentreId);
+    if (c) c.image_urls = d.image_urls;
+    loadImages(activeCentreId);
+    toast(`${d.count} image(s) uploaded for ${c?.name || 'centre'}`, 'success');
+  } else {
+    toast(d.error || 'Upload failed', 'error');
+  }
+}
+
+async function uploadBrandZip() {
+  const input = document.getElementById('zip-folder-input');
+  if (!input.files.length) { toast('Select a ZIP file first', 'error'); return; }
+  const fd = new FormData();
+  fd.append('zip_file', input.files[0]);
+  const resultEl = document.getElementById('zip-upload-result');
+  resultEl.textContent = 'Matching folders to centres…';
+  resultEl.classList.remove('hidden');
+  try {
+    const r = await fetch('/api/upload-image-zip', { method: 'POST', body: fd });
+    const d = await r.json();
+    if (d.ok) {
+      // Refresh centres from server
+      const cr = await fetch('/api/centres');
+      const cd = await cr.json();
+      if (cd.centres) centres = cd.centres;
+      renderStep3();
+      const detail = d.results.map(x => `${x.centre}: ${x.images} imgs`).join(', ');
+      resultEl.textContent = `✓ Matched ${d.matched}/${d.total} centres. ${detail}`;
+      resultEl.style.color = '#16a34a';
+      toast(`Matched ${d.matched} centres from ZIP`, 'success');
+      input.value = ''; updateFileLabel(input, 'zip-folder-label');
+    } else {
+      resultEl.textContent = '✗ ' + (d.error || 'Error');
+      resultEl.style.color = '#e05';
+    }
+  } catch(e) {
+    resultEl.textContent = '✗ ' + e.message;
+    resultEl.style.color = '#e05';
+  }
+}
+
+function addImageLinkRow(centre = '', url = '') {
+  const container = document.getElementById('image-links-rows');
+  const row = document.createElement('div');
+  row.className = 'il-row';
+  row.style.cssText = 'display:grid;grid-template-columns:38% 1fr 20px;gap:6px;align-items:start';
+  row.innerHTML = `
+    <input type="text" class="il-centre" placeholder="Centre name" value="${centre.replace(/"/g,'&quot;')}"
+      style="min-width:0;padding:5px 8px;border:1px solid #ddd;border-radius:6px;font-size:12px">
+    <div style="display:flex;flex-direction:column;gap:3px">
+      <textarea class="il-url" placeholder="Paste image URLs — one per line&#10;https://example.com/img1.jpg&#10;https://example.com/img2.jpg"
+        rows="2" style="min-width:0;padding:5px 8px;border:1px solid #ddd;border-radius:6px;font-size:12px;resize:vertical;font-family:inherit">${url.replace(/</g,'&lt;')}</textarea>
+      <div style="font-size:10px;color:#aaa">One URL per line — multiple images supported</div>
+    </div>
+    <button onclick="this.closest('.il-row').remove()" style="flex:none;border:none;background:none;color:#aaa;cursor:pointer;font-size:16px;line-height:1;padding:0 4px;margin-top:4px">&times;</button>`;
+  container.appendChild(row);
+}
+
+async function applyImageLinks() {
+  const rows = document.querySelectorAll('#image-links-rows .il-row');
+  const links = [];
+  rows.forEach(row => {
+    const centre = row.querySelector('.il-centre').value.trim();
+    const rawUrls = row.querySelector('.il-url').value;
+    const urls = rawUrls.split('\n').map(u => u.trim()).filter(u => u.startsWith('http'));
+    urls.forEach(url => { if (centre && url) links.push({ centre, url }); });
+  });
+  if (!links.length) { toast('Add at least one centre + URL row', 'error'); return; }
+
+  const mode = document.getElementById('image-links-replace').checked ? 'replace' : 'append';
+  const resultEl = document.getElementById('image-links-result');
+  resultEl.textContent = 'Applying…';
+  resultEl.style.color = '#555';
+  resultEl.classList.remove('hidden');
+
+  try {
+    const r = await fetch('/api/set-image-links', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ links, mode })
+    });
+    const d = await r.json();
+    if (d.ok) {
+      const cr = await fetch('/api/centres');
+      const cd = await cr.json();
+      if (cd.centres) centres = cd.centres;
+      renderStep3();
+
+      const failed = (d.results || []).filter(x => !x.ok);
+      const ok = (d.results || []).filter(x => x.ok);
+      let msg = `✓ Applied ${ok.length} link${ok.length !== 1 ? 's' : ''} across ${d.centres_updated} centre${d.centres_updated !== 1 ? 's' : ''}.`;
+      if (failed.length) msg += ` ${failed.length} row${failed.length !== 1 ? 's' : ''} unmatched: ${failed.map(f => f.centre || '(blank)').join(', ')}.`;
+      resultEl.textContent = msg;
+      resultEl.style.color = failed.length ? '#856404' : '#16a34a';
+      toast(`Applied image links to ${d.centres_updated} centre${d.centres_updated !== 1 ? 's' : ''}`, 'success');
+    } else {
+      resultEl.textContent = '✗ ' + (d.error || 'Error');
+      resultEl.style.color = '#e05';
+    }
+  } catch(e) {
+    resultEl.textContent = '✗ ' + e.message;
+    resultEl.style.color = '#e05';
+  }
+}
+
+function normalizeDriveFolderUrl(url) {
+  if (!url) return url;
+  // Strip /u/N/ user-account segments
+  url = url.replace(/\/u\/\d+\//g, '/');
+  // Rebuild canonical URL from folder ID
+  const m = url.match(/\/folders\/([a-zA-Z0-9_-]+)/);
+  if (m) return `https://drive.google.com/drive/folders/${m[1]}`;
+  return url;
+}
+
+function onDriveFolderInput(input) {
+  const raw = input.value.trim();
+  const checklist = document.getElementById('drive-checklist');
+  const warning = document.getElementById('drive-url-warning');
+  const spWarning = document.getElementById('sharepoint-warning');
+
+  // Reset all banners
+  checklist.classList.add('hidden');
+  warning.classList.add('hidden');
+  spWarning.classList.add('hidden');
+
+  if (!raw) return;
+
+  // SharePoint — show red warning, nothing else
+  if (raw.includes('sharepoint.com')) {
+    spWarning.classList.remove('hidden');
+    return;
+  }
+
+  // Google Drive
+  if (raw.includes('drive.google.com')) {
+    checklist.classList.remove('hidden');
+    if (raw.includes('/u/')) {
+      const clean = normalizeDriveFolderUrl(raw);
+      if (clean !== raw) {
+        input.value = clean;
+        warning.classList.remove('hidden');
+      }
+    }
+  }
+}
+
+function updateImageFolder() {
+  if (!activeCentreId) return;
+  let val = document.getElementById('img-folder-input').value.trim();
+  if (val && val.includes('drive.google.com')) val = normalizeDriveFolderUrl(val);
+  document.getElementById('img-folder-input').value = val;
+  const c = centres.find(c => c.id === activeCentreId);
+  if (c) c.ext_image_folder_url = val;
+}
+
+async function saveCentre() {
+  const id = parseInt(document.getElementById('editor-id').value);
+  const name = document.getElementById('ed-name').value.trim();
+  const building_name = document.getElementById('ed-building-name').value.trim();
+  const address = document.getElementById('ed-address').value.trim();
+  const brand_slug = document.getElementById('ed-brand-slug').value;
+  const price = parseInt(document.getElementById('ed-price').value) || 0;
+  const lat = parseFloat(document.getElementById('ed-lat').value) || null;
+  const lng = parseFloat(document.getElementById('ed-lng').value) || null;
+  const about = document.getElementById('ed-about').value.trim();
+  const connectivity = document.getElementById('ed-connectivity').value.trim();
+  const cdn_ref = parseInt(document.getElementById('ed-cdn-ref').value) || null;
+  const ext_image_folder_url = document.getElementById('img-folder-input').value.trim();
+  const amenities = getSelectedAmenities();
+
+  const errors = [];
+  if (!name) errors.push('Centre Name is required');
+  if (!building_name) errors.push('Building Name is required');
+  if (building_name.toLowerCase() === name.toLowerCase()) errors.push('Building Name must not equal Centre Name');
+  if (!address) errors.push('Address is required');
+  // about is recommended but not blocking — can be filled later or via enrichment
+  if (lat && lng && (Math.abs(lat) > 90 || Math.abs(lng) > 180)) errors.push('Invalid coordinates');
+  if (!amenities.length) errors.push('At least one amenity is required');
+
+  if (errors.length) {
+    showEditorValidation(errors);
+    return;
+  }
+  clearEditorValidation();
+
+  const payload = {name, building_name, address, brand_slug, price, lat, lng, about, connectivity,
+                   cdn_ref, ext_image_folder_url, amenities, _reviewed: true};
+  await fetch(`/api/centre/${id}`, {
+    method: 'PUT', headers: {'Content-Type':'application/json'},
+    body: JSON.stringify(payload)
+  });
+
+  const c = centres.find(c => c.id === id);
+  if (c) Object.assign(c, payload);
+
+  const navItem = document.getElementById(`nav-${id}`);
+  if (navItem) { navItem.classList.add('done'); navItem.querySelector('.centre-nav-status').style.background = 'var(--mint)'; }
+  updateStep3Progress();
+  toast(`Saved: ${name}`, 'success');
+}
+
+function showEditorValidation(errors) {
+  const el = document.getElementById('editor-validation');
+  el.className = 'alert alert-error';
+  el.innerHTML = errors.map(e => `• ${e}`).join('<br>');
+  el.classList.remove('hidden');
+  el.scrollIntoView({behavior:'smooth', block:'nearest'});
+}
+
+function clearEditorValidation() {
+  document.getElementById('editor-validation').classList.add('hidden');
+}
+
+function navCentre(dir) {
+  const idx = centres.findIndex(c => c.id === activeCentreId);
+  const next = centres[idx + dir];
+  if (next) openCentreEditor(next.id);
+}
+
+async function deleteCentre() {
+  if (!activeCentreId) return;
+  await fetch(`/api/centre/${activeCentreId}`, { method: 'DELETE' });
+  centres = centres.filter(c => c.id !== activeCentreId);
+  activeCentreId = null;
+  renderStep3();
+  renderTable();
+}
+
+async function addManualCentre() {
+  const name = prompt('Centre name:');
+  if (!name) return;
+  const r = await fetch('/api/centre/add', {
+    method: 'POST', headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({name: name.trim(), amenities: ['lan', 'charging']})
+  });
+  const data = await r.json();
+  const r2 = await fetch('/api/centres').then(r => r.json());
+  centres = r2.centres || [];
+  goStep(3);
+  setTimeout(() => openCentreEditor(data.centre.id), 150);
+}
+
+// ── Step 4: Export ─────────────────────────────────────────────────────────────
+function renderStep4() {
+  const count = centres.length;
+  const batches = Math.ceil(count / 20);
+  document.getElementById('step4-summary').innerHTML =
+    `<strong>${count} centre${count !== 1 ? 's' : ''}</strong> ready for export` +
+    (batches > 1 ? ` — will generate <strong>${batches} XLSX files</strong> (max 20 per file)` : '') +
+    (driveConnected ? '' : ' — <a href="#" onclick="connectDrive()">connect Drive</a> to auto-upload images');
+
+  runValidation();
+  updateDriveCard();
+}
+
+function renderDriveProgressUI() {
+  const pct = driveJobState.total > 0
+    ? Math.round((driveJobState.completed / driveJobState.total) * 100) : 0;
+  return `
+    <button class="btn btn-primary w-full" id="btn-create-folders" disabled style="cursor:not-allowed;opacity:0.8">
+      Working... (${driveJobState.completed}/${driveJobState.total})
+    </button>
+    <div style="margin-top:10px;display:flex;flex-direction:column;gap:6px" id="drive-folder-results">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+        <div style="font-size:12px;color:#444" id="drive-prog-label">${driveJobState.step || 'Starting...'}</div>
+        <div style="font-size:11px;font-weight:600;color:#4f46e5">${pct}%</div>
+      </div>
+      <div style="background:#e5e7eb;border-radius:6px;height:8px;overflow:hidden;width:100%">
+        <div id="drive-prog-bar" style="background:#4f46e5;height:100%;width:${pct}%;transition:width 0.4s ease;border-radius:6px"></div>
+      </div>
+    </div>
+  `;
+}
+
+function updateDriveCard() {
+  const content = document.getElementById('drive-card-content');
+  if (driveConnected) {
+    if (driveJobState.running) {
+      content.innerHTML = `
+        <div class="alert alert-success" style="margin-bottom:12px">✓ Drive connected</div>
+        ${renderDriveProgressUI()}
+      `;
+      startDrivePolling();  // resume polling if tab was switched mid-job
+    } else {
+      content.innerHTML = `
+        <div class="alert alert-success" style="margin-bottom:12px">✓ Drive connected — <span id="drive-connected-email" style="font-weight:600"></span></div>
+        <p style="font-size:12px;color:#555;margin-bottom:10px;line-height:1.5">
+          Clicking the button below will: (1) create a folder per centre on your Drive, (2) upload their images, and (3) <strong>automatically download the XLSX with the Drive links already filled in</strong>.
+        </p>
+        <button class="btn btn-primary w-full" onclick="createDriveFolders()" id="btn-create-folders">
+          Create Folders & Download XLSX
+        </button>
+        <div id="drive-folder-results" style="display:none"></div>
+      `;
+    }
+  } else {
+    const configured = document.querySelector('body').dataset.googleConfigured === 'true';
+    if (configured) {
+      content.innerHTML = `<button class="btn btn-outline w-full" onclick="connectDrive()">Connect Google Drive</button>`;
+
+    } else {
+      content.innerHTML = `
+        <div style="background:#fffbeb;border:1.5px solid #f59e0b;border-radius:8px;padding:14px;font-size:12px;line-height:1.8;word-break:break-word">
+          <div style="font-weight:700;margin-bottom:10px;color:#92400e;font-size:13px">One-time setup needed (5 min)</div>
+          <div style="color:#78350f">
+            The tool needs a permission key to create folders in your Google Drive and put the links in the Excel sheet automatically. Here's how to get it:
+          </div>
+          <ol style="margin:10px 0 0 0;padding-left:18px;color:#78350f;display:flex;flex-direction:column;gap:6px">
+            <li>Open <a href="https://console.cloud.google.com" target="_blank" style="color:#1E22AA;font-weight:600">console.cloud.google.com</a> — log in with the Google account whose Drive you want to use</li>
+            <li>Click the project dropdown at top → <strong>New Project</strong> → name it anything (e.g. "myHQ Tool") → Create</li>
+            <li>Left menu → <strong>APIs &amp; Services → Library</strong> → search <em>Google Drive API</em> → click it → <strong>Enable</strong></li>
+            <li>Left menu → <strong>Credentials → + Create Credentials → OAuth client ID</strong><br>
+              → Type: <strong>Web application</strong><br>
+              → Under "Authorised redirect URIs" add exactly:<br>
+              <code style="background:#fef3c7;padding:2px 4px;border-radius:4px;font-size:11px;word-break:break-all">http://localhost:5000/auth/callback</code><br>
+              → Click Create
+            </li>
+            <li>A popup shows your <strong>Client ID</strong> and <strong>Client Secret</strong> — copy both</li>
+            <li>Open the file <code style="font-size:11px">/Users/radhikasharma/Documents/Claude/onboarding-tool/.env</code> and paste them on the <code>GOOGLE_CLIENT_ID=</code> and <code>GOOGLE_CLIENT_SECRET=</code> lines</li>
+            <li>Restart the tool — a <strong>Connect Google Drive</strong> button will appear here. Click it once to log in. After that, Drive links auto-fill in every downloaded sheet.</li>
+          </ol>
+        </div>
+      `;
+    }
+  }
+}
+
+async function generateXlsx(skipDriveLinks = false) {
+  const btn = document.getElementById(skipDriveLinks ? 'btn-gen-xlsx-nolinks' : 'btn-gen-xlsx');
+  const otherBtn = document.getElementById(skipDriveLinks ? 'btn-gen-xlsx' : 'btn-gen-xlsx-nolinks');
+  btn.disabled = true;
+  otherBtn.disabled = true;
+  btn.textContent = 'Generating…';
+
+  try {
+    const r = await fetch('/api/generate-xlsx', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ skip_drive_links: skipDriveLinks })
+    });
+    const data = await r.json();
+    if (data.error) { toast(data.error, 'error'); return; }
+
+    const filesEl = document.getElementById('xlsx-files');
+    filesEl.innerHTML = '';
+    filesEl.classList.remove('hidden');
+    filesEl.style.display = 'flex';
+    filesEl.style.flexWrap = 'wrap';
+
+    data.files.forEach((f, i) => {
+      const a = document.createElement('a');
+      a.href = `/api/download/xlsx/${i}`;
+      a.download = f.name;
+      a.className = 'btn btn-mint btn-sm';
+      a.style.flex = '1 1 auto';
+      a.innerHTML = `⬇ ${esc(f.name)}`;
+      filesEl.appendChild(a);
+    });
+
+    // Trigger download of first file
+    data.files.forEach((f, i) => {
+      setTimeout(() => { window.location.href = `/api/download/xlsx/${i}`; }, i * 500);
+    });
+
+    toast(`Generated ${data.batches} XLSX file${data.batches > 1 ? 's' : ''}`, 'success');
+  } catch(e) {
+    toast('Error: ' + e.message, 'error');
+  } finally {
+    btn.disabled = false;
+    otherBtn.disabled = false;
+    btn.textContent = skipDriveLinks ? 'Generate XLSX (data only, no Drive links)' : 'Generate XLSX';
+  }
+}
+
+async function generateZip() {
+  const btn = document.getElementById('btn-gen-zip');
+  const prog = document.getElementById('zip-progress');
+  btn.disabled = true;
+  prog.classList.remove('hidden');
+
+  const setZipPct = p => {
+    document.getElementById('zip-progress-fill').style.width = Math.round(p) + '%';
+    document.getElementById('zip-progress-pct').textContent = Math.round(p) + '%';
+  };
+  const zipStart = Date.now();
+  const zipHalfLife = 7000;
+  let zipRaf;
+  const animateZip = () => {
+    const p = 90 * (1 - Math.exp(-(Date.now() - zipStart) / zipHalfLife));
+    setZipPct(p);
+    if (p < 89.5) zipRaf = requestAnimationFrame(animateZip);
+  };
+  zipRaf = requestAnimationFrame(animateZip);
+
+  try {
+    const r = await fetch('/api/generate-zip', { method: 'POST' });
+    const data = await r.json();
+    cancelAnimationFrame(zipRaf);
+    setZipPct(100);
+    if (data.error) { toast(data.error, 'error'); return; }
+    toast(`ZIP ready (${data.size_kb} KB)`, 'success');
+    window.location.href = '/api/download/zip';
+  } catch(e) {
+    cancelAnimationFrame(zipRaf);
+    toast('Error: ' + e.message, 'error');
+  } finally {
+    btn.disabled = false;
+    setTimeout(() => prog.classList.add('hidden'), 1500);
+  }
+}
+
+function startDrivePolling() {
+  if (driveJobState.pollInterval) return;  // already polling
+  driveJobState.pollInterval = setInterval(async () => {
+    try {
+      const pr = await fetch('/api/drive/progress');
+      const prog = await pr.json();
+
+      driveJobState.step = prog.step || '';
+      driveJobState.completed = prog.completed || 0;
+      driveJobState.total = prog.total || 0;
+
+      // Update UI elements if still on Step 4
+      const label = document.getElementById('drive-prog-label');
+      const bar = document.getElementById('drive-prog-bar');
+      const btn = document.getElementById('btn-create-folders');
+      if (label) label.textContent = prog.step || '...';
+      if (bar && prog.total > 0) bar.style.width = Math.round((prog.completed / prog.total) * 100) + '%';
+      if (btn) btn.textContent = `Working... (${prog.completed}/${prog.total})`;
+
+      if (prog.done) {
+        clearInterval(driveJobState.pollInterval);
+        driveJobState.pollInterval = null;
+        driveJobState.running = false;
+
+        if (prog.error) {
+          toast('Drive error: ' + prog.error, 'error');
+          updateDriveCard();
+          return;
+        }
+
+        // Fill progress to 100%
+        if (bar) bar.style.width = '100%';
+
+        // Update local centres
+        (prog.centres || []).forEach(c => {
+          const centre = centres.find(x => x.id === c.id);
+          if (centre) centre.drive_folder_url = c.drive_folder_url;
+        });
+
+        // Show folder links
+        const resultsEl = document.getElementById('drive-folder-results');
+        if (resultsEl) {
+          resultsEl.innerHTML = '<div style="font-size:11px;font-weight:600;color:#555;margin-bottom:4px">✓ Folders created — downloading XLSX...</div>';
+          (prog.centres || []).forEach(c => {
+            const div = document.createElement('div');
+            div.className = 'text-xs';
+            div.innerHTML = `<a href="${c.drive_folder_url}" target="_blank">${esc(c.name)}</a>`;
+            resultsEl.appendChild(div);
+          });
+        }
+
+        // Generate + download XLSX
+        if (btn) btn.textContent = 'Generating XLSX...';
+        await generateXlsx();
+        updateDriveCard();  // reset button to normal
+      }
+    } catch(e) {
+      // silently ignore network blips
+    }
+  }, 1000);
+}
+
+async function createDriveFolders() {
+  if (driveJobState.running) { toast('Already running', 'warn'); return; }
+
+  try {
+    const start = await fetch('/api/drive/create-folders', { method: 'POST' });
+    const startData = await start.json();
+    if (startData.error) { toast(startData.error, 'error'); return; }
+
+    driveJobState.running = true;
+    driveJobState.step = 'Starting...';
+    driveJobState.completed = 0;
+    driveJobState.total = centres.length;
+    driveJobState.pollInterval = null;
+
+    // Re-render card to show progress UI
+    updateDriveCard();
+    startDrivePolling();
+
+  } catch(e) {
+    toast('Error: ' + e.message, 'error');
+  }
+}
+
+// ── Validation ────────────────────────────────────────────────────────────────
+function runValidation() {
+  const checks = [];
+  let allOk = true;
+
+  const addCheck = (ok, msg) => { checks.push({ok, msg}); if (!ok) allOk = false; };
+
+  addCheck(centres.length > 0, `${centres.length} centres to export`);
+  addCheck(centres.every(c => c.lat && c.lng), 'All centres have coordinates (auto-enriched via geocoding)');
+  addCheck(centres.every(c => c.connectivity), 'All centres have tube/rail connectivity');
+  addCheck(centres.every(c => c.about), 'All centres have About text (recommended)');
+  addCheck(centres.every(c => c.building_name && c.building_name.toLowerCase() !== c.name.toLowerCase()),
+    'All building_name values differ from centre name');
+  addCheck(centres.every(c => c.brand_slug), 'All brand slugs are set');
+  addCheck(centres.every(c => (c.amenities || []).length > 0), 'All centres have at least one amenity');
+  addCheck(centres.every(c => (c.price || 0) > 0), 'All centres have a price set');
+  addCheck(centres.length <= 20 || true, centres.length > 20 ?
+    `${centres.length} centres — will split into ${Math.ceil(centres.length/20)} files` :
+    `${centres.length} centres (within 20 limit)`);
+
+  const list = document.getElementById('validation-list');
+  list.innerHTML = checks.map(c => `
+    <div class="flex items-center gap-8" style="padding:8px 0;border-bottom:1px solid var(--light-grey);font-size:13px">
+      <span style="font-size:16px">${c.ok ? '✅' : '⚠️'}</span>
+      <span style="${c.ok ? '' : 'color:var(--coral)'}">${c.msg}</span>
+    </div>
+  `).join('');
+}
+
+function updateFileLabel(input, labelId) {
+  const el = document.getElementById(labelId);
+  if (!el) return;
+  const count = input.files.length;
+  if (count === 0) { el.textContent = 'No file selected'; el.style.color = '#888'; return; }
+  el.style.color = '#1E22AA';
+  el.textContent = count === 1 ? input.files[0].name : `${count} files selected`;
+}
+
+// ── Drive ────────────────────────────────────────────────────────────────────
+function connectDrive() {
+  window.location.href = '/auth/google';
+}
+
+function updateDriveBadge() {
+  const badge = document.getElementById('drive-badge');
+  if (driveConnected) {
+    const emailLabel = driveEmail ? ` (${driveEmail})` : '';
+    badge.className = 'drive-badge connected';
+    badge.style.background = '';
+    badge.style.color = '';
+    badge.title = driveEmail ? `Connected as ${driveEmail}` : 'Drive connected';
+    badge.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>'
+      + ` Drive${emailLabel}`;
+    const emailEl = document.getElementById('drive-connected-email');
+    if (emailEl) emailEl.textContent = driveEmail || '';
+  } else {
+    badge.className = 'drive-badge disconnected';
+    badge.style.background = '';
+    badge.style.color = '';
+    badge.title = 'Connect Google Drive to fetch images from your folders';
+    badge.innerHTML = '<svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.44 2 2 0 0 1 3.59 1h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.96a16 16 0 0 0 6.13 6.13l1.12-1.38a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg> Connect Drive';
+  }
+}
+
+// ── Lightbox ──────────────────────────────────────────────────────────────────
+function openLightbox(url) {
+  document.getElementById('lightbox-img').src = url;
+  document.getElementById('lightbox').classList.add('open');
+}
+
+function closeLightbox() {
+  document.getElementById('lightbox').classList.remove('open');
+}
+
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLightbox(); });
+
+// ── Toast ─────────────────────────────────────────────────────────────────────
+function toast(msg, type='success') {
+  const container = document.getElementById('toast');
+  const item = document.createElement('div');
+  item.className = `toast-item toast-${type}`;
+  item.textContent = msg;
+  container.appendChild(item);
+  setTimeout(() => item.remove(), 4000);
+}
+
+// ── Library ───────────────────────────────────────────────────────────────────
+async function uploadSheetToLibrary(input) {
+  const files = Array.from(input.files);
+  if (!files.length) return;
+  const brand = document.getElementById('upload-sheet-brand').value.trim();
+  const slug = document.getElementById('upload-sheet-slug').value.trim();
+  const result = document.getElementById('upload-sheet-result');
+  const progWrap = document.getElementById('upload-sheet-progress');
+  const progBar = document.getElementById('upload-sheet-progress-bar');
+  const progLabel = document.getElementById('upload-sheet-progress-label');
+  const progPct = document.getElementById('upload-sheet-progress-pct');
+  if (!brand || !slug) { toast('Please enter brand name and slug first', 'error'); input.value = ''; return; }
+
+  const setProgress = (done, total, label) => {
+    const p = total > 0 ? Math.round(done / total * 100) : 0;
+    progBar.style.width = p + '%';
+    progPct.textContent = p + '%';
+    progLabel.textContent = label;
+  };
+
+  result.style.display = 'none';
+  progWrap.style.display = 'block';
+  setProgress(0, files.length, `Uploading 0 / ${files.length} sheet${files.length > 1 ? 's' : ''}...`);
+
+  let totalSaved = 0;
+  const errors = [];
+
+  for (let i = 0; i < files.length; i++) {
+    const file = files[i];
+    setProgress(i, files.length, `Uploading sheet ${i + 1} / ${files.length}: ${file.name}`);
+    const fd = new FormData();
+    fd.append('file', file);
+    fd.append('provider_name', brand);
+    fd.append('brand_slug', slug);
+    try {
+      const r = await fetch('/api/library/import-sheet', { method: 'POST', body: fd });
+      const d = await r.json();
+      if (d.error) { errors.push(`${file.name}: ${d.error}`); }
+      else { totalSaved += d.saved; }
+    } catch(e) {
+      errors.push(`${file.name}: ${e.message}`);
+    }
+  }
+
+  setProgress(files.length, files.length, 'Done!');
+  setTimeout(() => { progWrap.style.display = 'none'; }, 1200);
+
+  result.style.display = 'block';
+  if (errors.length) {
+    result.style.color = 'red';
+    result.textContent = errors.join(' | ');
+  } else {
+    result.style.color = '#16a34a';
+    result.textContent = `✓ Imported ${totalSaved} centres from ${files.length} sheet${files.length > 1 ? 's' : ''} into library.`;
+    toast(`Imported ${totalSaved} centres to library`, 'success');
+  }
+  input.value = '';
+}
+
+async function downloadCombinedInventory() {
+  const btn = document.getElementById('btn-download-inventory');
+  btn.disabled = true;
+  btn.textContent = 'Preparing...';
+  try {
+    window.location.href = '/api/library/download-inventory';
+    setTimeout(() => { btn.disabled = false; btn.textContent = '⬇ Download Combined Inventory'; }, 2000);
+  } catch(e) {
+    toast('Error: ' + e.message, 'error');
+    btn.disabled = false;
+    btn.textContent = '⬇ Download Combined Inventory';
+  }
+}
+
+async function saveToLibrary() {
+  const sourceUrl = document.getElementById('library-source-url').value.trim();
+  const r = await fetch('/api/library/save', {
+    method: 'POST', headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({source_url: sourceUrl})
+  });
+  const d = await r.json();
+  if (d.error) { toast(d.error, 'error'); return; }
+  toast(`Saved ${d.saved} centres to library`, 'success');
+}
+
+async function loadLibrary() {
+  const q = document.getElementById('lib-search')?.value.trim() || '';
+  const provider = document.getElementById('lib-provider-filter')?.value || '';
+
+  document.getElementById('lib-loading').classList.remove('hidden');
+  document.getElementById('lib-grid').innerHTML = '';
+  document.getElementById('lib-empty').classList.add('hidden');
+
+  const [libR, provR] = await Promise.all([
+    fetch(`/api/library?q=${encodeURIComponent(q)}&provider=${encodeURIComponent(provider)}`).then(r=>r.json()),
+    fetch('/api/library/providers').then(r=>r.json()),
+  ]);
+
+  document.getElementById('lib-loading').classList.add('hidden');
+
+  // Update provider filter
+  const sel = document.getElementById('lib-provider-filter');
+  const current = sel.value;
+  sel.innerHTML = '<option value="">All providers</option>' +
+    provR.providers.map(p => `<option value="${esc(p)}" ${p===current?'selected':''}>${esc(p)}</option>`).join('');
+
+  const entries = libR.entries || [];
+  document.getElementById('lib-count').textContent = `${entries.length} centre${entries.length !== 1 ? 's' : ''}`;
+
+  if (!entries.length) {
+    document.getElementById('lib-empty').classList.remove('hidden');
+    return;
+  }
+
+  const grid = document.getElementById('lib-grid');
+  entries.forEach(e => {
+    const img = e.image_urls && e.image_urls[0];
+    const card = document.createElement('div');
+    card.className = 'panel';
+    card.style.padding = '0';
+    card.style.overflow = 'hidden';
+    card.style.marginBottom = '0';
+    card.innerHTML = `
+      ${img ? `<img src="${esc(resolveImageUrl(img))}" style="width:100%;height:140px;object-fit:cover" onerror="this.style.display='none'">` :
+               `<div style="height:80px;background:var(--light-grey);display:flex;align-items:center;justify-content:center;color:var(--mid-grey);font-size:11px">No images</div>`}
+      <div style="padding:14px 16px">
+        <div class="font-bold text-sm">${esc(e.name)}</div>
+        <div class="text-xs text-grey" style="margin-top:2px">${esc(e.address || '')}</div>
+        <div class="flex items-center gap-8 mt-12">
+          <span class="badge badge-blue">${esc(e.brand_slug || '')}</span>
+          ${e.price ? `<span class="text-xs font-bold" style="color:var(--blue)">£${e.price}</span>` : ''}
+          <span class="text-xs text-grey ml-auto">${esc(e.provider_name || '')}</span>
+        </div>
+        <div class="flex gap-6 mt-12">
+          ${e.source_url ? `<a href="${esc(e.source_url)}" target="_blank" class="btn btn-ghost btn-sm" style="font-size:11px">📄 Source</a>` : ''}
+          ${e.drive_folder_url ? `<a href="${esc(e.drive_folder_url)}" target="_blank" class="btn btn-outline btn-sm" style="font-size:11px">📁 Drive</a>` : ''}
+          <button class="btn btn-ghost btn-sm ml-auto" style="font-size:11px;color:var(--coral)" onclick="deleteLibEntry(${e.id})">✕</button>
+        </div>
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+async function deleteLibEntry(id) {
+  await fetch(`/api/library/${id}`, {method:'DELETE'});
+  loadLibrary();
+}
+
+// ── Website text extraction ──────────────────────────────────────────────────
+async function extractFromText() {
+  const text = document.getElementById('website-raw-content').value.trim();
+  if (!text) { toast('Paste some content first', 'error'); return; }
+  const provider = document.getElementById('inp-provider').value.trim() || 'Provider';
+  const imageFolder = document.getElementById('inp-image-folder').value.trim();
+
+  // Heuristic line-by-line extraction
+  const lines = text.split('\n').map(l => l.trim()).filter(Boolean);
+  const extracted = [];
+  let current = null;
+
+  // Patterns that look like space names (title case, 2-6 words, no common stopwords)
+  const looksLikeName = s => {
+    if (s.length < 4 || s.length > 80) return false;
+    if (/^\d/.test(s)) return false; // starts with number
+    if (/^(the|a|an|and|or|but|in|on|at|to|for|of|with|by)$/i.test(s)) return false;
+    const words = s.split(' ');
+    if (words.length > 8) return false;
+    return /^[A-Z]/.test(s); // starts with capital
+  };
+
+  const looksLikeAddress = s => /\b(street|road|lane|avenue|place|square|house|court|close|way|walk|\b[A-Z]{1,2}\d{1,2})\b/i.test(s);
+  const looksLikePrice = s => /[£$€]\s*\d+|\d+\s*per\s*(month|desk|seat)/i.test(s);
+
+  lines.forEach(line => {
+    if (looksLikeName(line) && !looksLikeAddress(line) && !looksLikePrice(line)) {
+      if (current) extracted.push(current);
+      current = { name: line, address: '', price: 0, about: '' };
+    } else if (current) {
+      if (looksLikeAddress(line) && !current.address) {
+        current.address = line;
+      } else if (looksLikePrice(line) && !current.price) {
+        const m = line.match(/[\d,]+/);
+        current.price = m ? parseInt(m[0].replace(',','')) : 0;
+      } else if (line.length > 40 && !current.about) {
+        current.about = line;
+      }
+    }
+  });
+  if (current) extracted.push(current);
+
+  if (!extracted.length) {
+    toast('Could not extract any centres from the text. Try adding them manually with "+ Add Centre Manually".', 'error');
+    return;
+  }
+
+  const toAdd = extracted.slice(0, 30);
+  for (const item of toAdd) {
+    const [building_name, brand_slug] = detectBrand(item.name);
+    await fetch('/api/centre/add', {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({
+        name: item.name, address: item.address, price: item.price,
+        about: item.about, building_name, brand_slug,
+        ext_image_folder_url: imageFolder,
+        amenities: ['lan', 'charging'],
+        cdn_ref: null,
+      })
+    });
+  }
+
+  const r = await fetch('/api/centres').then(r => r.json());
+  centres = r.centres || [];
+  toast(`Extracted ${toAdd.length} centres. Fill in coordinates and descriptions in Step 3.`, 'success');
+  goStep(2);
+}
+
+// ── Utils ─────────────────────────────────────────────────────────────────────
+function esc(s) {
+  if (!s) return '';
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function resolveImageUrl(url) {
+  if (!url) return '';
+  if (url.startsWith('zip-upload:')) {
+    const parts = url.split(':');
+    return `/api/zip-image/${parts[1]}/${parts[2]}`;
+  }
+  // Proxy Drive URLs — uc?export=download redirects don't load reliably as <img src>
+  if (url.includes('drive.google.com') || url.startsWith('/api/proxy-image')) {
+    if (url.startsWith('/api/proxy-image')) return url;
+    return `/api/proxy-image?url=${encodeURIComponent(url)}`;
+  }
+  return url;
+}
+</script>
+
+<!-- Pass server config to JS -->
+<script>
+  document.querySelector('body').dataset.googleConfigured = '{{ "true" if google_configured else "false" }}';
+</script>
+</body>
+</html>
